@@ -117,8 +117,11 @@ def modelos():
         print("La llave funciona, pero no aparece ningún modelo de imagen.")
 
 
-def generar(modelo, ref, texto):
-    """Una imagen: referencia + instrucciones → bytes y su extensión."""
+def generar(modelo, ref, texto, tam=None):
+    """Una imagen: referencia + instrucciones → bytes y su extensión.
+
+    `tam` (1K, 2K o 4K) pide más resolución; solo lo aceptan los modelos Pro.
+    """
     tipo = mimetypes.guess_type(str(ref))[0] or "image/png"
     cuerpo = {
         "contents": [{"parts": [
@@ -129,6 +132,8 @@ def generar(modelo, ref, texto):
         "generationConfig": {"responseModalities": ["IMAGE"],
                              "imageConfig": {"aspectRatio": "1:1"}},
     }
+    if tam:
+        cuerpo["generationConfig"]["imageConfig"]["imageSize"] = tam
     r = pedir("POST", "/models/%s:generateContent" % modelo, cuerpo)
     for c in r.get("candidates", []):
         for parte in c.get("content", {}).get("parts", []):
@@ -150,6 +155,8 @@ def main():
     ap.add_argument("--color", default="warm off-white cream")
     ap.add_argument("-n", type=int, default=1, help="variantes por escena")
     ap.add_argument("--modelo", default=MODELO)
+    ap.add_argument("--tam", choices=["1K", "2K", "4K"],
+                    help="resolución (solo modelos Pro, p. ej. gemini-3-pro-image)")
     ap.add_argument("--salida", default=str(SALIDA))
     ap.add_argument("--modelos", action="store_true", help="lista los modelos de imagen y sale")
     ap.add_argument("--guardar-llave", action="store_true",
@@ -170,7 +177,7 @@ def main():
     for clave, escena in escenas.items():
         for i in range(1, a.n + 1):
             try:
-                datos, ext = generar(a.modelo, a.referencia, base + " Scene: " + escena)
+                datos, ext = generar(a.modelo, a.referencia, base + " Scene: " + escena, a.tam)
             except RuntimeError as e:
                 print("  %s %d: %s" % (clave, i, e), file=sys.stderr)
                 continue
