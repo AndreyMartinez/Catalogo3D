@@ -68,3 +68,62 @@ original (2 piezas, 116 g c/u): `...(2).3mf.bak`. Diseño en cuña (anillo extru
   `--load-settings "<maquina aplanada>;<proceso>"` con la máquina **resuelta** (con
   `printable_area` heredado del padre) y `--load-filaments`, si no usa un plato de 180-200 mm
   y un filamento de 2 mm³/s (tiempos absurdos de 16-20 h). Ver [portacubiertos-torsion.md].
+
+## 2026-11-29 (v2) — «tiene quejas de que es muy pequeño… que sea más grande»
+
+Publicación: familia ML 7340756797742224 (MLM5768399154 y MLM6171331422 negro, MLM6052014100
+gris, MLM6087773774 morado; 100 vendidos, 4.3★). Única queja escrita: 1★ del 10-08 «está
+diseñado solo para controles delgados»; además un 2★ y dos 4★ sin texto.
+
+**Diagnóstico.** Ranuras de 25.2 × 61 mm (la v1 ya les había sumado +3 × 3.6): un control de
+decodificador o de aire acondicionado mide 28–32 mm de grueso en la zona de las pilas. El
+largo (193 mm) no puede crecer: la caja es de 20 × 16 × 11. Sí sobra fondo y alto.
+
+**Decisión del usuario:** 3 ranuras grandes en el mismo largo (no 4), 37 × 72 mm, sin pedir
+medidas de controles; editar la misma publicación.
+
+**Cambios** (malla nueva con manifold3d sobre la original; script en el scratchpad de la sesión):
+- Fondo (Z de impresión) +11 mm cortando a la mitad, donde la pieza es extrusión pura:
+  78.8 → **89.8 mm**. Pieza en uso **193 × 90 × 81 mm**.
+- Pared inclinada (12.81°, 10.05 mm de grueso): las 4 ranuras se rellenan barriendo el perfil
+  de una costilla a lo largo de la pendiente, y se cortan **3 ranuras de 37.3 mm** (u 61–98.3,
+  109.5–146.9, 158.1–195.4) con costillas de 11.2, el mismo labio (8.91 mm recto + chaflán
+  45° por dentro) y esquinas r 2. Por fuera miden 37.3 × 72.0 mm.
+- Piso: se quitan los 4 escalones y se rehace la canaleta (perfil de x=140) con **3 escalones**
+  alineados a las ranuras: el filo derecho de cada ranura por dentro es la pared del escalón
+  siguiente, la rampa va de −14.5 a −3.5 mm de ese filo y sube a 25.5 (igual que la v1),
+  recortados por la envolvente del escalón original (x=82). Bolsas de 33–34 mm.
+- La primera y la última ranura cortan 0.6 mm de más hacia la curva: con el corte justo
+  quedaba una aleta de 0.4 mm entre el relleno y la pared vieja.
+- Mismo plato de 3 (la planta en XY no cambia); miniatura nueva.
+
+**Aviso de Bambu «floating cantilever».** Sale en cualquier versión con ranuras de 37 mm y no
+en la v1 ni en la v2 sin ranuras (se probaron: puente de 21 y 15 mm con esquinas a 45°,
+chaflán de 45° por todo el grueso, esquinas a 45°; todas siguen avisando, capa 405 ≈ 81 mm =
+cierre de la ranura). En el G-code el cierre sale como `Bridge` + overhang wall + floating
+vertical shell, igual que la v1 (que cierra con puente de 23 mm). Se dejó el labio original.
+**Revisar en la primera impresión** que el cierre de las ranuras (la punta de arriba en el
+plato) no cuelgue.
+
+| CLI Bambu, plato de 3 | v1 | **v2** |
+|---|---|---|
+| Tiempo del plato | 8 h 07 | **8 h 33** |
+| Por pieza | 2 h 42 · 97.9 g | **2 h 51 · 106.4 g** |
+| Costo (180 $/kg + $13.96) | $31.58 | **$33.11** (+$1.53) |
+| Ranura | 25.2 × 61 mm (×4) | **37.3 × 72 mm (×3)** |
+| Medidas en uso | 193 × 79 × 81 | **193 × 90 × 81** |
+
+Respaldos: `…(2).3mf.v1.bak`, `…(2).png.v1.bak` (el `.bak` sin número sigue siendo el de
+fábrica). Respaldo de la publicación: `~/.catalogo3d/respaldo_loop_2026-11-29.json`.
+
+**Publicación (11-29, por API, las 4 variantes):** medidas 19.3 × 9 × 8.1 cm (paquete sigue
+20 × 16 × 11); descripción nueva «PARA CONTROLES GRANDES» con «3 espacios de 3.7 x 7.2 cm: caben
+controles de hasta 3.3 cm de grueso y 7 cm de ancho» (corrige la gris, que decía 4 espacios, y la
+morada, que solo decía «Powered by MakerWorld»); 5 fotos 1200×1200: render negro (principal),
+foto de medidas rotulada, y sala / mueble / acercamiento de Gemini con 3 ranuras. Título sin
+tocar. **Mismo día, a pedido del usuario** («nada de medidas, fotos de alta calidad con Gemini»):
+se cambiaron por 6 fotos de Gemini Pro (`--modelo gemini-3-pro-image --tam 2K`, 2048² → 1200²):
+estudio vacía, estudio con 3 controles, mueble de TV, sala, buró y mano metiendo un control. El PUT seguido a dos publicaciones del mismo user product da 409: reintentar con pausa.
+
+**Pendiente:** imprimir la v2 (los pedidos desde el depósito ya deben salir así), meter un
+control grueso de verdad, revisar el cierre de las ranuras y, si se quiere, sumar una foto real impresa.
