@@ -163,6 +163,19 @@ Lo encuentras en nuestra tienda de MercadoLibre 👉 liga en el perfil.
 #portacontroles #japandi #decoracionsala #organizacion #saviaraiz
 ```
 
+## Links que sí se pueden tocar
+
+Instagram **nunca** hace clicable un link escrito en el texto de una publicación o en un
+comentario. Lo único que se toca: el link del perfil (hasta 5, solo desde la app), el
+sticker de enlace en historias (y sus destacadas) y las etiquetas de producto de Instagram Shopping.
+
+Por eso el link del perfil va a **`savia-raiz-2.myshopify.com/pages/links`**: una tarjeta por
+producto que sale en las publicaciones, en el orden de la cuadrícula, más «Ver toda la tienda» y
+«También en MercadoLibre». Cada link lleva `utm_source=instagram` para medirlo en Shopify.
+La genera `pagina_links.py` (página `gid://shopify/Page/162369863896`, creada 2026-11-30);
+al publicar un producto nuevo en Instagram, agregarlo a `PRODUCTOS` y actualizar la página.
+En el texto de cada publicación: «Tócalo en el link de nuestro perfil 👆», no la URL.
+
 ## Notas
 
 - Las fotos de producto están hechas con Gemini. Instagram exige la «etiqueta de IA» en
