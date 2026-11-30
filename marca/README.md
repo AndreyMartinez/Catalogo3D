@@ -38,6 +38,12 @@ Publicado en https://www.mercadolibre.com.mx/pagina/7s7d6pkj
 `nuestra-raiz.md` tiene los 5 bloques de texto de la subpágina, las tarjetas y
 las fuentes de los estudios citados.
 
+## Instagram — @somossaviaraiz
+
+https://www.instagram.com/somossaviaraiz/ — perfil, bio, destacadas, las primeras 9
+publicaciones con sus textos y el generador de imágenes (`instagram/armar.py`) en
+[`instagram/README.md`](instagram/README.md).
+
 ## Cómo se hizo
 
 `generadores/logo_gemini.py` con `gemini-3-pro-image`, la foto de Arepo y las
