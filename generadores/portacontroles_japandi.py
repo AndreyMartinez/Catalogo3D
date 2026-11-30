@@ -40,9 +40,10 @@ import portacontroles_tejido as T                       # noqa: E402
 DENSIDAD = 1.24          # g/cm³, PLA
 
 P = {
-    "ancho": 194.0,          # v5: 197 con las cañas, para la caja de envío
-                             # de 20×16×11 (200 por dentro); huecos de 45.3.
-                             # v2-v4: 200 (202.8 con cañas, no cabía); v1: 150
+    "ancho": 161.0,          # v6: 163.8 con las cañas; los controles van de
+                             # lado (canto al frente), huecos de 37 como el
+                             # Loop. v5: 194, huecos de 45.3 (control de
+                             # frente); v2-v4: 200 (no cabía en la caja); v1: 150
     "fondo": 76.0,           # v4: adentro 72, control de panza o dos de
                              # ladito; 3 por plato (v2-v3: 90, 2 por plato)
     "huecos": 4,             # compartimentos en fila, todos del mismo ancho
