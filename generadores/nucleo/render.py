@@ -72,13 +72,14 @@ def escribir_png(ruta, ancho, alto, pixeles):
 
 
 def render(vertices, triangulos, tam=512, suavizado=2, direccion=None,
-           color=MATERIAL, fondo=FONDO, ruta=None, crudo=False):
+           color=MATERIAL, fondo=FONDO, ruta=None, crudo=False, colores=None):
     """Z-buffer con perspectiva suave y luz de tres puntos.
 
     `suavizado=1` es el modo borrador (rápido, para la vista previa);
     `suavizado=2` renderiza al doble y baja, para la miniatura definitiva.
     Con `crudo=True` devuelve los píxeles RGB sin empaquetar, para armar
-    mosaicos de varias vistas.
+    mosaicos de varias vistas. `colores` (uno por triángulo) pinta cada
+    parte con su filamento en vez del beige.
     """
     s = max(1, int(suavizado))
     W = H = tam * s
@@ -114,7 +115,7 @@ def render(vertices, triangulos, tam=512, suavizado=2, direccion=None,
     lienzo = bytearray(bytes(fondo) * (W * H))
     zbuf = [0.0] * (W * H)
 
-    for ia, ib, ic in triangulos:
+    for nt, (ia, ib, ic) in enumerate(triangulos):
         va, vb, vc = vertices[ia], vertices[ib], vertices[ic]
         u = (vb[0] - va[0], vb[1] - va[1], vb[2] - va[2])
         w = (vc[0] - va[0], vc[1] - va[1], vc[2] - va[2])
@@ -127,7 +128,7 @@ def render(vertices, triangulos, tam=512, suavizado=2, direccion=None,
         luz = (0.46 + 0.18 * n[2]
                + 0.62 * max(0.0, _punto(n, luz_clave))
                + 0.26 * max(0.0, _punto(n, luz_relleno)))
-        rgb = bytes(min(255, int(c * luz)) for c in color)
+        rgb = bytes(min(255, int(c * luz)) for c in (colores[nt] if colores else color))
 
         pa, pb, pc = pantalla[ia], pantalla[ib], pantalla[ic]
         area = (pb[0] - pa[0]) * (pc[1] - pa[1]) - (pb[1] - pa[1]) * (pc[0] - pa[0])

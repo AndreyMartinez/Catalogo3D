@@ -38,8 +38,9 @@ SALIDA = Path.home() / "Desktop" / "own design 3d" / "Pruebas de productos" / "f
 # que se vea impresa en PLA mate, no cerámica ni plástico inyectado.
 FIDELIDAD = (
     "The reference image shows a 3D-printed product. Reproduce this exact object: "
-    "same silhouette and proportions, same number of lobes, same twist and the same "
-    "fine ribbing direction. Do not add, remove or reshape any feature. Render it as "
+    "same silhouette and proportions, same number of lobes or compartments, same "
+    "twist (if any) and the same fine ribbing direction. Do not add, remove or "
+    "reshape any feature. {detalle}Render it as "
     "a real photograph of a matte PLA 3D print in {color} (recolor it if the reference "
     "shows another color), with very fine horizontal "
     "layer lines visible up close. No text, no logos, no watermark, no packaging. "
@@ -117,8 +118,11 @@ def modelos():
         print("La llave funciona, pero no aparece ningún modelo de imagen.")
 
 
-def generar(modelo, ref, texto):
-    """Una imagen: referencia + instrucciones → bytes y su extensión."""
+def generar(modelo, ref, texto, tam=None):
+    """Una imagen: referencia + instrucciones → bytes y su extensión.
+
+    `tam` (1K, 2K o 4K) pide más resolución; solo lo aceptan los modelos Pro.
+    """
     tipo = mimetypes.guess_type(str(ref))[0] or "image/png"
     cuerpo = {
         "contents": [{"parts": [
@@ -129,6 +133,8 @@ def generar(modelo, ref, texto):
         "generationConfig": {"responseModalities": ["IMAGE"],
                              "imageConfig": {"aspectRatio": "1:1"}},
     }
+    if tam:
+        cuerpo["generationConfig"]["imageConfig"]["imageSize"] = tam
     r = pedir("POST", "/models/%s:generateContent" % modelo, cuerpo)
     for c in r.get("candidates", []):
         for parte in c.get("content", {}).get("parts", []):
@@ -148,8 +154,12 @@ def main():
                     default=["blanco", "repisa", "mesa", "mano"])
     ap.add_argument("--prompt", help="escena libre en lugar de las de la lista")
     ap.add_argument("--color", default="warm off-white cream")
+    ap.add_argument("--detalle", default="",
+                    help="qué es la pieza y qué no se debe cambiar (en inglés)")
     ap.add_argument("-n", type=int, default=1, help="variantes por escena")
     ap.add_argument("--modelo", default=MODELO)
+    ap.add_argument("--tam", choices=["1K", "2K", "4K"],
+                    help="resolución (solo modelos Pro, p. ej. gemini-3-pro-image)")
     ap.add_argument("--salida", default=str(SALIDA))
     ap.add_argument("--modelos", action="store_true", help="lista los modelos de imagen y sale")
     ap.add_argument("--guardar-llave", action="store_true",
@@ -166,11 +176,12 @@ def main():
     carpeta = Path(a.salida).expanduser()
     carpeta.mkdir(parents=True, exist_ok=True)
     escenas = {"libre": a.prompt} if a.prompt else {k: ESCENAS[k] for k in a.escenas}
-    base = FIDELIDAD.format(color=a.color)
+    base = FIDELIDAD.format(color=a.color,
+                            detalle=(a.detalle.strip() + " ") if a.detalle else "")
     for clave, escena in escenas.items():
         for i in range(1, a.n + 1):
             try:
-                datos, ext = generar(a.modelo, a.referencia, base + " Scene: " + escena)
+                datos, ext = generar(a.modelo, a.referencia, base + " Scene: " + escena, a.tam)
             except RuntimeError as e:
                 print("  %s %d: %s" % (clave, i, e), file=sys.stderr)
                 continue

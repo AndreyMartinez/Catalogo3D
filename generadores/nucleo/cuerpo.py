@@ -507,9 +507,21 @@ def construir(p, calidad="final"):
     # alturas de remate y el material sobra donde cualquiera de los dos corta.
     # El suelo de 6 mm sobre el interior es el mismo que ya se impone el
     # escalón: por debajo de eso no queda pared, queda un plato.
+    # `labio_minimo` lo baja a propósito: un pico de desagüe necesita que el
+    # labio llegue al piso en un tramo corto (organizador de fregadero).
     if not BO.es_neutro(p):
         labio = BO.remate(p, anillo, alto)
-        tope = [max(z_int0 + 6.0, min(t, l)) for t, l in zip(tope, labio)]
+        suelo = float(p.get("labio_minimo", 6.0))
+        tope = [max(z_int0 + suelo, min(t, l)) for t, l in zip(tope, labio)]
+
+    # Con un borde que sube y baja, el desvanecido medido contra `alto` solo
+    # alisa la parte más alta: donde el labio baja, la estría llega entera a
+    # la orilla y se ve como dientes. `desvanece_al_labio` lo mide contra el
+    # remate de cada columna.
+    al_labio = bool(p.get("desvanece_al_labio", False))
+
+    def zn_relieve(z, idx):
+        return (1.0 - (tope[idx] - z) / alto) if al_labio else z / alto
 
     # ── Casco ──────────────────────────────────────────────────────────────
     m = M.Malla()
@@ -519,11 +531,11 @@ def construir(p, calidad="final"):
         for idx, (x, y, nx, ny, s) in enumerate(anillo):
             z = tope[idx] * fr
             e = escala(z) * columna(z / alto, idx)
-            d = relieve(s, z / alto)
+            d = relieve(s, zn_relieve(z, idx))
             aro_e.append(m.punto(x * e + nx * d, y * e + ny * d, z))
             zi = z_int0 + (tope[idx] - z_int0) * fr
             ei = escala(zi) * columna(zi / alto, idx)
-            pi = pared - copia * relieve(s, zi / alto)
+            pi = pared - copia * relieve(s, zn_relieve(zi, idx))
             aro_i.append(m.punto(x * ei - nx * pi, y * ei - ny * pi, zi))
         ext.append(aro_e)
         inte.append(aro_i)
