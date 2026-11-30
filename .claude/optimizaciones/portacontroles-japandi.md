@@ -31,6 +31,11 @@ Las patas van aparte, con un perno que entra en agujeros ciegos del fondo macizo
   - Con las patas puestas (112 de alto) va acostada en la caja: 197 × 112 × 79 en 200 × 160 × 110.
   - 3MF en `Pruebas de productos/`; v4 en `.bak`.
   - Laminado: plato 15 h 36 / 671.7 g → **5 h 12 · 223.9 g · $54.26 c/u** (v4: 5 h 17 · 228.3 g · $55.06).
+- **v6** (11-29, controles de lado): el usuario quiso las fotos con los controles de lado (canto al frente, como libros) en vez de cara al frente. De lado el hueco solo necesita el grosor del control, así que bajó a 37 (el mismo 37 × 72 del Loop) y la pieza se acortó.
+  - `ancho` 161: **163.8 × 78.8 × 112** con patas; 4 huecos de 37 × 72, 84 de hondo. Fondo, alto, pared y patas igual.
+  - Sigue en **3 por plato** (lo manda el fondo de 79).
+  - 3MF en `Pruebas de productos/`; v5 en `.3mf.v5.bak`.
+  - Laminado: plato 13 h 46 / 597.3 g → **4 h 35 · 199.1 g · $49.80 c/u**.
 - **Publicada** el 11-29 como **MLM6674992760** «Organizador De Control Remoto Japandi Más Regalos Sorpresa».
   - $219, stock 5, clásica, envío gratis propio (xd_drop_off).
   - Categoría MLM191167, atributos copiados del Trenzado (MLM3713176381).
@@ -58,6 +63,8 @@ El usuario quiere conservar los 4 hilos («que se sienta pesadita»). Lo que se 
 | Variante (pared 2.0, 4 hilos) | Tiempo | Peso | Costo |
 |---|---|---|---|
 | D: 200 × 76 × 100, alza 10 (huecos 46.8 × 72, 84 de hondo) | 5 h 17 | 228.3 g | $55.05 |
+| v5: 197 × 76 × 100 (huecos 45.3 × 72) | 5 h 12 | 223.9 g | $54.26 |
+| **v6: 164 × 76 × 100 (huecos 37 × 72, controles de lado)** | **4 h 35** | **199.1 g** | **$49.80** |
 | E: 200 × 76 × 110, alza 13 (91 de hondo) | 5 h 45 | 248.2 g | $58.63 |
 
 En D, 217 de los 317 min por pieza son de pared. Lo demás (viajes 40, puente 14, sólido 18) ya no da para mucho.
@@ -67,6 +74,7 @@ Conclusión: el tiempo lo manda el número de hilos de pared × las capas. Ni ba
 ## Pendiente
 
 - Imprimir la v4 (todo en negro, patas incluidas) y hacer prueba de caída.
-- Fotos de ML: `Pruebas de productos/fotos/Portacontroles_Japandi_negro_ML/` 01–07 con patas negras; las de patas de madera, en `patas_madera/`.
+- Fotos de ML (v6, 11-29): `Pruebas de productos/fotos/Portacontroles_Japandi_negro_ML/` 01–06, controles de lado, Gemini Pro 2K. Las de la v5 (de frente) en `v5_de_frente/`; los borradores en `v6_borradores/`. Gemini pone los controles de frente si no se le dice «como libros en un librero, solo se ve el canto»; aun así 1 de cada 2 sale mal.
+- Publicación actualizada (11-29): 6 fotos nuevas, largo 16.4 cm, peso 200 g y descripción (huecos 3.7 × 7.2, control de lado; se quitó «y tu celular», ya no cabe). Respaldo en `~/.catalogo3d/respaldo_japandi_MLM6674992760_2026-11-29.json`. El paquete sigue en 20 × 16 × 11 / 300 g.
 - Probar el ajuste del perno de las patas (agujero +0.2).
 - Revisar en el G-code los saltos entre piezas (pelitos).
