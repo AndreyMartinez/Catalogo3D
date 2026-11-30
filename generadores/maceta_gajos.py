@@ -48,10 +48,16 @@ P = {
     "ola": 6.0,              # lo que baja la boca en cada pliegue
     "giro": 0.0,             # grados que gira la corona del piso a la boca:
                              # los gajos suben en espiral, trenzados
+    "orientacion": 0.0,      # grados que gira la pieza entera: con 4 gajos y
+                             # 45° el frente (−y) cae en un pliegue
+    "sesgo": 0.0,            # mm que la boca sube atrás (+y) sobre el frente:
+                             # corte en diagonal, solo arriba de la panza
     "paso": 2.6,             # estría
     "relieve": 0.7,          # cresta sobre el valle
     "pared": 1.24,           # en el valle: dos hilos de 0.62
     "piso": 1.6,
+    "drenaje": 0.0,          # diámetro de un agujero en el piso de cada gajo
+                             # (0 = piso cerrado, como el florero)
     "dz": 0.8,
     "puntos_estria": 6,
 }
@@ -128,6 +134,17 @@ def cuerpo(p):
     a = math.pi / n
     alto = [p["alto"] - p["ola"] * (1 - math.cos(n / 2.0 *
             (((math.atan2(y, x) + a) % (2 * a)) - a))) for x, y in base]
+    # Sesgo: según dónde cae cada columna en la boca, ya girada, sube hasta la
+    # mitad atrás (+y) y baja la mitad al frente. Entra de la panza para
+    # arriba, así el asiento del piso a la panza no cambia.
+    g0 = math.radians(p["orientacion"])
+    g1 = g0 + math.radians(p["giro"])
+    sesgo = [p["sesgo"] / 2 * max(-1.0, min(1.0, (x * math.sin(g1) + y * math.cos(g1)) / R))
+             for x, y in base]
+    tp = p["panza"]
+
+    def rampa(t):
+        return 0.0 if t <= tp else math.sin(math.pi / 2 * (t - tp) / (1 - tp)) ** 2
 
     pasos = max(2, round(p["alto"] / p["dz"]))
     m = M.Malla()
@@ -135,7 +152,7 @@ def cuerpo(p):
     for i in range(pasos + 1):
         t = i / pasos
         s = escala(p, t)
-        g = math.radians(p["giro"]) * t
+        g = g0 + math.radians(p["giro"]) * t
         cg, sg = math.cos(g), math.sin(g)
         f_, d_ = [], []
         for k, ((x0, y0), (nx0, ny0)) in enumerate(zip(base, nor)):
@@ -143,7 +160,7 @@ def cuerpo(p):
             x, y = x0 * cg - y0 * sg, x0 * sg + y0 * cg
             nx, ny = nx0 * cg - ny0 * sg, nx0 * sg + ny0 * cg
             e = estria(p, k / p["puntos_estria"] + 0.5)
-            z = t * alto[k]
+            z = t * alto[k] + sesgo[k] * rampa(t)
             f_.append(m.punto(s * x + nx * e, s * y + ny * e, z))
             d_.append(m.punto(s * x - nx * p["pared"], s * y - ny * p["pared"], z))
         fuera.append(f_)
@@ -163,9 +180,19 @@ def cuerpo(p):
     # Piso: la planta de adentro en la base, metida medio milímetro en la pared.
     b, _ = remuestrear(dense, 720)
     s0 = escala(p, 0.0)
-    piso = [(s0 * x - nx * (p["pared"] - 0.5), s0 * y - ny * (p["pared"] - 0.5))
-            for (x, y), (nx, ny) in zip(b, normales(b))]
-    placa = M.placa(M.orientar(piso), [], 0.0, p["piso"])
+    c0, s_0 = math.cos(g0), math.sin(g0)
+    piso = [(px * c0 - py * s_0, px * s_0 + py * c0)
+            for px, py in ((s0 * x - nx * (p["pared"] - 0.5), s0 * y - ny * (p["pared"] - 0.5))
+                           for (x, y), (nx, ny) in zip(b, normales(b)))]
+    # Drenaje: un agujero en el centro de cada gajo, a media distancia del eje.
+    huecos = []
+    if p["drenaje"] > 0:
+        c = 0.5 * s0 * (R - radio_gajo(R, n, p["pliegue"], p["redondeo"]))
+        huecos = [M.orientar(M.circulo_puntos(c * math.cos(g0 + 2 * math.pi * k / n),
+                                              c * math.sin(g0 + 2 * math.pi * k / n),
+                                              p["drenaje"] / 2, 24), False)
+                  for k in range(n)]
+    placa = M.placa(M.orientar(piso), huecos, 0.0, p["piso"])
     assert placa is not None, "no se pudo triangular el piso"
     m.unir(placa)
     return m, estrias
