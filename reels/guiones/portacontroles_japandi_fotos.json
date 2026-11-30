@@ -1,0 +1,16 @@
+{
+  "salida": "~/Desktop/own design 3d/Pruebas de productos/reels/Portacontroles_Japandi_fotos_v1.mp4",
+  "tomas": [
+    {"imagen": "~/Desktop/own design 3d/Pruebas de productos/fotos/Portacontroles_Japandi_negro_ML/03_sala.jpg", "dur": 3, "zoom": "in"},
+    {"imagen": "~/Desktop/own design 3d/Pruebas de productos/fotos/Portacontroles_Japandi_negro_ML/02_con_controles.jpg", "dur": 3, "zoom": "out"},
+    {"imagen": "~/Desktop/own design 3d/Pruebas de productos/fotos/Portacontroles_Japandi_negro_ML/06_detalle.jpg", "dur": 3, "zoom": "in"},
+    {"imagen": "~/Desktop/own design 3d/Pruebas de productos/fotos/Portacontroles_Japandi_negro_ML/04_mueble_tv.jpg", "dur": 3, "zoom": "out"}
+  ],
+  "textos": [
+    {"t0": 0.15, "t1": 2.75, "texto": "¿Otra vez perdiste\nel *control*?", "y": 0.25, "tam": 90},
+    {"t0": 3.1, "t1": 5.8, "texto": "*4 controles*,\nsiempre a la mano", "y": 0.22},
+    {"t0": 6.1, "t1": 8.8, "texto": "Firme y pesadito:\n*no se vuelca*", "y": 0.22},
+    {"t0": 9.1, "t1": 11.8, "texto": "16 cm · cabe en\ncualquier *mesa*", "y": 0.22}
+  ],
+  "cierre": {"dur": 3.6, "precio": "$219", "linea": "Envío gratis · Regalo sorpresa", "boton": "Pídelo hoy", "guino": 1.8}
+}
