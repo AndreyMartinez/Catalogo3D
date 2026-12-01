@@ -95,8 +95,13 @@ En `.claude/mercado/estudio-de-mercado.md`:
 
 ## Paso 5 — Avisa
 
+Arma también el PDF visual con el skill `reporte-visual`
+(`.claude/mercado/visual/AAAA-Www.pdf`): frase, 4 tarjetas, unidades por
+semana, publicaciones que suben o bajan y las recomendaciones. El usuario
+lee mejor el PDF que el `.md`.
+
 Si corre como tarea programada, termina con un resumen corto para el usuario:
-las 5 líneas del resumen y la ruta del reporte. Si faltó la sesión de ML,
+las 5 líneas del resumen y la ruta del PDF. Si faltó la sesión de ML,
 eso va primero.
 
 ## ¿Cómo va el mes?
@@ -124,8 +129,13 @@ Luego:
    por **una sola cosa** que haría el usuario, con el dato en que se apoya y
    su nivel (medido / correlación / suposición). Cruza con el estudio vivo:
    si la caída está en una categoría que ya tiene hipótesis, dilo.
-2. Contesta con las 5 líneas del resumen y lo que el usuario haya preguntado
-   en concreto; la ruta del reporte al final.
+2. Arma el PDF con `reporte-visual` (`.claude/mercado/visual/AAAA-MM-cierre.pdf`):
+   ventas y ganancia contra el mes anterior, ganancia por semana, la cascada
+   de `dia.py` (ventas → envío, material, publicidad, comisión, retenciones,
+   luz → lo que queda), ganancia por publicación y la recomendación. El script
+   abre el PDF solo.
+3. Contesta en el chat solo con la frase de arriba, lo que el usuario haya
+   preguntado en concreto en una línea, y la ruta del PDF.
 
 Cómo leerlo:
 
