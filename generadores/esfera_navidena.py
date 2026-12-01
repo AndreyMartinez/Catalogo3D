@@ -78,19 +78,38 @@ P = {
     "copete": 1.5,           # aplanado arriba, donde asienta la tapa
     "pie": 2.0,              # aplanado abajo para pararla en el plato (--entera)
     # Texto
-    "texto_ancho": 46.0,
+    # 11-30: a 46/50 mm los trazos finos se pelaban y ya no se leía; más
+    # grandes, el trazo de las letras pasa de ~1.1 a ~1.4 mm.
+    "texto_ancho": 58.0,
     "texto_alto": 0.8,       # relieve, medido hacia afuera
-    "logo_atras_ancho": 50.0,
+    "logo_atras_ancho": 60.0,
     # Perno y tapa
     "perno_r": 2.0,
     "perno_alto": 5.0,
     "perno_hundido": 1.5,
     "tapa_r": 5.5,           # hexágono, de centro a vértice
     "tapa_alto": 6.5,
-    "holgura": 0.2,
+    "holgura": 0.2,          # radio del hoyo de la tapa = perno_r + holgura
+    # Costillas dentro del hoyo (11-30: con el hoyo redondo y 0.2 de holgura
+    # las tapas impresas quedaron flojas). Entran `costilla_aprieta` por
+    # dentro del radio del perno y se aplastan al encajar: aprietan aunque
+    # la impresión salga un pelo más grande o más chica. 0 = hoyo redondo.
+    "costillas": 3,
+    "costilla_aprieta": 0.10,
+    "costilla_ancho": 0.6,
     "ojo_ancho": 7.0,
     "ojo_grueso": 2.4,
     "ojo_hoyo": 1.6,         # radio
+    # Rosca (11-30, solo con --entera): el perno de Ø4 a presión quedaba
+    # flojo; uno de Ø8 con rosca gruesa y la tapa se atornilla. Paso 2 y
+    # flancos a 45° para que salga de pie sin soporte, perno y tapa.
+    "rosca": True,
+    "rosca_r": 4.0,          # radio de la cresta del perno
+    "rosca_hondo": 0.8,
+    "rosca_paso": 2.0,
+    "rosca_alto": 5.0,       # lo que sale el perno sobre el copete
+    "rosca_holgura": 0.25,   # radial, entre el perno y la tapa
+    "rosca_pared": 1.6,      # de la tapa, del fondo de la rosca a la cara plana
 }
 
 
@@ -324,20 +343,160 @@ def _cilindro(r, z0, z1, lados=32, medio=None):
     return M.placa(M.orientar(poly), [], z0, z1)
 
 
+def hoyo_tapa(p=P):
+    """Contorno del hoyo del perno: círculo de radio perno_r + holgura con
+    `costillas` dientes que entran hasta perno_r − costilla_aprieta. Las
+    costillas apuntan entre las esquinas del hexágono, donde hay más pared."""
+    r = p["perno_r"] + p["holgura"]
+    n = p.get("costillas", 0)
+    if not n:
+        return M.circulo_puntos(0, 0, r, 32)
+    ri = p["perno_r"] - p["costilla_aprieta"]
+    medio = p["costilla_ancho"] / 2
+    a_fuera, a_dentro = math.asin(medio / r), math.asin(medio / ri)
+    puntos, paso = [], 2 * math.pi / n
+    for k in range(n):
+        c = paso * k
+        puntos += [(r * math.cos(c - a_fuera), r * math.sin(c - a_fuera)),
+                   (ri * math.cos(c - a_dentro), ri * math.sin(c - a_dentro)),
+                   (ri * math.cos(c + a_dentro), ri * math.sin(c + a_dentro)),
+                   (r * math.cos(c + a_fuera), r * math.sin(c + a_fuera))]
+        # El arco liso hasta la siguiente costilla.
+        a0, a1 = c + a_fuera, c + paso - a_fuera
+        tramos = max(2, int(32 * (a1 - a0) / (2 * math.pi)))
+        puntos += [(r * math.cos(a0 + (a1 - a0) * i / tramos), r * math.sin(a0 + (a1 - a0) * i / tramos))
+                   for i in range(1, tramos)]
+    return M.orientar(puntos, False)
+
+
 def tapa(p=P):
     """Tapa gris de pie: hexágono con el hoyo del perno abajo y la argolla
     arriba. En su propio marco, base en z = 0."""
     rt, alto = p["tapa_r"], p["tapa_alto"]
-    hoyo = p["perno_r"] + p["holgura"]
     fondo = p["perno_alto"] + 0.4
     hexa = [(rt * math.cos(math.pi / 3 * i), rt * math.sin(math.pi / 3 * i)) for i in range(6)]
-    m = M.placa(hexa, [M.circulo_puntos(0, 0, hoyo, 32)], 0.0, fondo)
+    m = M.placa(hexa, [hoyo_tapa(p)], 0.0, fondo)
     m.unir(M.placa(hexa, [], fondo, alto))
+    return m, argolla(p, alto)
+
+
+def argolla(p, alto):
+    """La argolla de pie sobre la tapa (que termina en z = alto)."""
     w, g, r_ojo = p["ojo_ancho"] / 2, p["ojo_grueso"] / 2, p["ojo_hoyo"]
     zc = alto + w
     ojo = [(-w, alto - 0.5), (w, alto - 0.5)] + PL._arco(0, zc, w, 0, 180, 24)
     placa = M.placa(M.orientar(ojo), [M.orientar(M.circulo_puntos(0, zc, r_ojo, 24), False)], -g, g)
-    return m, PL.transformar(placa, lambda x, y, z: (x, z, y))
+    return PL.transformar(placa, lambda x, y, z: (x, z, y))
+
+
+# ─── Rosca ─────────────────────────────────────────────────────────────────
+# Perno y hoyo se arman como superficies de radio variable: anillos a cada
+# décima de mm en z, 96 puntos por vuelta, con el radio de cada punto según
+# dónde cae en la hélice. Los anillos se cosen entre sí y se tapan.
+
+LADOS_ROSCA = 96            # múltiplo de 6: las esquinas del hexágono caen en la malla
+
+
+def _perfil(u, paso):
+    """0 (fondo) a 1 (cresta) a lo largo de un paso: cresta plana 10 %,
+    flanco 40 %, fondo plano 10 %, flanco 40 %."""
+    u = (u % paso) / paso
+    if u < 0.1:
+        return 1.0
+    if u < 0.5:
+        return 1.0 - (u - 0.1) / 0.4
+    if u < 0.6:
+        return 0.0
+    return (u - 0.6) / 0.4
+
+
+def _alturas(z0, z1, paso=0.1):
+    n = max(2, int(math.ceil((z1 - z0) / paso)))
+    return [z0 + (z1 - z0) * k / n for k in range(n + 1)]
+
+
+def _radio_rosca(p, ang, z, extra=0.0):
+    hondo = p["rosca_hondo"]
+    u = z - p["rosca_paso"] * ang / (2 * math.pi)
+    return p["rosca_r"] - hondo + hondo * _perfil(u, p["rosca_paso"]) + extra
+
+
+def _anillos(m, radio, zs):
+    """[[índices]] de anillos con radio(ang, z)."""
+    angs = [2 * math.pi * i / LADOS_ROSCA for i in range(LADOS_ROSCA)]
+    salida = []
+    for z in zs:
+        salida.append([m.punto(radio(a, z) * math.cos(a), radio(a, z) * math.sin(a), z) for a in angs])
+    return salida
+
+
+def _coser(m, anillos, afuera=True):
+    n = LADOS_ROSCA
+    for a, b in zip(anillos[:-1], anillos[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            if afuera:
+                m.quad(a[i], a[j], b[j], b[i])
+            else:
+                m.quad(a[i], b[i], b[j], a[j])
+
+
+def _tapar(m, anillo, z, arriba):
+    c = m.punto(0.0, 0.0, z)
+    n = len(anillo)
+    for i in range(n):
+        j = (i + 1) % n
+        if arriba:
+            m.cara(c, anillo[i], anillo[j])
+        else:
+            m.cara(c, anillo[j], anillo[i])
+
+
+def perno_rosca(p, z0, z1):
+    """Perno roscado de z0 (dentro de la esfera) a z1, con la punta en
+    chaflán de 45° para que la tapa entre derecha."""
+    tope = p["rosca_r"] - p["rosca_hondo"] - 0.2
+
+    def radio(a, z):
+        return min(_radio_rosca(p, a, z), tope + (z1 - z))
+
+    m = M.Malla()
+    anillos = _anillos(m, radio, _alturas(z0, z1))
+    _coser(m, anillos)
+    _tapar(m, anillos[0], z0, arriba=False)
+    _tapar(m, anillos[-1], z1, arriba=True)
+    return m
+
+
+def tapa_rosca(p=P):
+    """Tapa hexagonal de pie con el hoyo roscado abajo (entrada en chaflán)
+    y la argolla arriba. Base en z = 0."""
+    hol = p["rosca_holgura"]
+    fondo = p["rosca_alto"] + 0.4
+    alto = fondo + 1.4
+    apotema = p["rosca_r"] + hol + p["rosca_pared"]
+    boca = p["rosca_r"] + hol + 0.3
+
+    def hoyo(a, z):
+        return max(_radio_rosca(p, a, z, hol), boca - z)
+
+    def hexagono(a, z):
+        phi = (a % (math.pi / 3)) - math.pi / 6
+        return apotema / math.cos(phi)
+
+    m = M.Malla()
+    fuera = _anillos(m, hexagono, [0.0, alto])
+    dentro = _anillos(m, hoyo, _alturas(0.0, fondo))
+    _coser(m, fuera)
+    _coser(m, dentro, afuera=False)
+    # La base: el anillo entre el hexágono y la boca del hoyo.
+    n = LADOS_ROSCA
+    for i in range(n):
+        j = (i + 1) % n
+        m.quad(fuera[0][i], dentro[0][i], dentro[0][j], fuera[0][j])
+    _tapar(m, fuera[-1], alto, arriba=True)
+    _tapar(m, dentro[-1], fondo, arriba=False)
+    return m, argolla(p, alto)
 
 
 def logo_contornos(ruta, ancho):
@@ -432,8 +591,12 @@ def _construir_entera(bola, p, logo_atras):
     letras = PL.logo({"logo_ancho": p["texto_ancho"], "logo_espaciado": 0.0})
     texto = texto_sobre([(e, hs) for ps in letras.values() for e, hs in ps],
                         bola, p["texto_alto"])
-    perno = _cilindro(p["perno_r"], z_top - p["perno_hundido"], z_top + p["perno_alto"])
-    m_tapa, m_ojo = tapa(p)
+    if p.get("rosca"):
+        perno = perno_rosca(p, z_top - p["perno_hundido"], z_top + p["rosca_alto"])
+        m_tapa, m_ojo = tapa_rosca(p)
+    else:
+        perno = _cilindro(p["perno_r"], z_top - p["perno_hundido"], z_top + p["perno_alto"])
+        m_tapa, m_ojo = tapa(p)
     armado = {
         "Esfera": (a_malla(bola), NEGRO),
         "Esfera perno": (perno, NEGRO),
@@ -527,7 +690,7 @@ def placas(impresion, juegos, una_placa=False):
     for k in range(juegos):
         c, f = k % 2, k // 2
         if una_placa:
-            x, y = cx - 27 + 14 * c, cy - 26 + 14 * f
+            x, y = cx - 30 + 17 * c, cy - 29 + 17 * f
         else:
             x, y = PASO_PLACA + 128 + (c - 0.5) * 20, 128 + (f - 0.5) * 20
         salida.append((1 if una_placa else 2, "Tapa",
@@ -581,6 +744,10 @@ def guardar_3mf(impresion, juegos, ruta, nombre, miniatura=None, una_placa=False
         ajustes += ['  <object id="%d">' % ensambles[obj],
                     '    <metadata key="name" value="%s"/>' % obj,
                     '    <metadata key="extruder" value="%d"/>' % impresion[partes[0]][1]]
+        if obj == "Tapa":
+            # El soporte de árbol se metía en la rosca del hoyo (11-30); el
+            # techo del hoyo sale como puente.
+            ajustes.append('    <metadata key="enable_support" value="0"/>')
         for k, n in enumerate(partes, start=1):
             ajustes += ['    <part id="%d" subtype="normal_part">' % k,
                         '      <metadata key="name" value="%s"/>' % n,
@@ -638,6 +805,75 @@ def guardar_3mf(impresion, juegos, ruta, nombre, miniatura=None, una_placa=False
             z.writestr("Metadata/plate_1.png", miniatura)
 
 
+# Prueba de ajuste: solo tapas, para las esferas que ya están impresas.
+PRUEBA_TAPAS = [
+    ("Tapa costillas 0.10", {"costillas": 3, "costilla_aprieta": 0.10}),
+    ("Tapa costillas 0.20", {"costillas": 3, "costilla_aprieta": 0.20}),
+    ("Tapa redonda 0.05", {"costillas": 0, "holgura": 0.05}),
+]
+
+
+def guardar_tapas(variantes, copias, ruta, nombre):
+    """Un .3mf con solo tapas grises (extrusor 2, sin torre: no hay cambio
+    de color), `copias` de cada variante en una fila por variante."""
+    modelo = ['<?xml version="1.0" encoding="UTF-8"?>',
+              '<model unit="millimeter" xml:lang="es-MX" '
+              'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">',
+              '<metadata name="Application">BambuStudio-02.07.01.62</metadata>',
+              '<metadata name="BambuStudio:3mfVersion">1</metadata>',
+              '<metadata name="Title">%s</metadata>' % exportar._escapar(nombre),
+              '<resources>']
+    ajustes = ['<?xml version="1.0" encoding="UTF-8"?>', '<config>']
+    items, siguiente = [], 1
+    for fila, (etiqueta, cambios) in enumerate(variantes):
+        p = dict(P, **cambios)
+        m_tapa, m_ojo = tapa(p)
+        partes = [("Tapa", m_tapa), ("Tapa argolla", m_ojo)]
+        ids = []
+        for _, m in partes:
+            modelo.append('<object id="%d" type="model"><mesh><vertices>' % siguiente)
+            modelo += ['<vertex x="%.4f" y="%.4f" z="%.4f"/>' % q for q in m.v]
+            modelo.append('</vertices><triangles>')
+            modelo += ['<triangle v1="%d" v2="%d" v3="%d"/>' % tr for tr in m.t]
+            modelo.append('</triangles></mesh></object>')
+            ids.append(siguiente)
+            siguiente += 1
+        modelo.append('<object id="%d" type="model"><components>' % siguiente)
+        modelo += ['<component objectid="%d"/>' % i for i in ids]
+        modelo.append('</components></object>')
+        ajustes += ['  <object id="%d">' % siguiente,
+                    '    <metadata key="name" value="%s"/>' % etiqueta,
+                    '    <metadata key="extruder" value="%d"/>' % GRIS]
+        for k, (n, _) in enumerate(partes, start=1):
+            ajustes += ['    <part id="%d" subtype="normal_part">' % k,
+                        '      <metadata key="name" value="%s"/>' % n,
+                        '      <metadata key="extruder" value="%d"/>' % GRIS, '    </part>']
+        ajustes.append('  </object>')
+        for c in range(copias):
+            items.append((siguiente, c, 128 + (c - (copias - 1) / 2) * 20,
+                          128 + (fila - (len(variantes) - 1) / 2) * 20))
+        siguiente += 1
+    modelo.append('</resources><build>')
+    modelo += ['<item objectid="%d" transform="1 0 0 0 1 0 0 0 1 %.4f %.4f 0" printable="1"/>'
+               % (oid, x, y) for oid, _, x, y in items]
+    modelo.append('</build></model>')
+    ajustes += ['  <plate>', '    <metadata key="plater_id" value="1"/>',
+                '    <metadata key="plater_name" value="Tapas"/>']
+    for oid, inst, _, _ in items:
+        ajustes += ['    <model_instance>', '      <metadata key="object_id" value="%d"/>' % oid,
+                    '      <metadata key="instance_id" value="%d"/>' % inst, '    </model_instance>']
+    ajustes += ['  </plate>', '</config>']
+    with zipfile.ZipFile(AJUSTES) as z:
+        cfg = json.loads(z.read("Metadata/project_settings.config"))
+    cfg.update(LAMINADO)
+    with zipfile.ZipFile(ruta, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", exportar.TIPOS)
+        z.writestr("_rels/.rels", exportar.RELS)
+        z.writestr("3D/3dmodel.model", "\n".join(modelo))
+        z.writestr("Metadata/model_settings.config", "\n".join(ajustes))
+        z.writestr("Metadata/project_settings.config", json.dumps(cfg, indent=4))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--salida", required=True)
@@ -647,9 +883,25 @@ def main():
     ap.add_argument("--una-placa", action="store_true", help="las tapas en la placa de las mitades")
     ap.add_argument("--entera", action="store_true", help="la esfera de una pieza, de pie con soporte")
     ap.add_argument("--logo-atras", help=".json de contornos del logo que va atrás")
+    ap.add_argument("--tapas", type=int, metavar="N",
+                    help="solo tapas: N de cada variante de PRUEBA_TAPAS, sin esferas")
     a = ap.parse_args()
     out = Path(a.salida)
     out.mkdir(parents=True, exist_ok=True)
+    if a.tapas:
+        ruta = out / (a.nombre + ".3mf")
+        guardar_tapas(PRUEBA_TAPAS, a.tapas, str(ruta), a.nombre)
+        partes = {}
+        for k, (etiqueta, cambios) in enumerate(PRUEBA_TAPAS):
+            m_tapa, m_ojo = tapa(dict(P, **cambios))
+            partes[etiqueta] = (m_tapa.trasladada(k * 16, 0, 0), GRIS)
+            partes[etiqueta + " argolla"] = (m_ojo.trasladada(k * 16, 0, 0), GRIS)
+        PL.mosaico_color(partes, COLORES, str(out / a.nombre) + ".precheck.png")
+        v, t, col = PL.juntar(partes, COLORES)
+        render.render(v, t, tam=640, suavizado=2, colores=col,
+                      direccion=render.vector_vista(0, -70), ruta=str(out / a.nombre) + ".abajo.png")
+        print("3MF →", ruta)
+        return
 
     impresion, armado = construir(logo_atras=a.logo_atras, entera=a.entera)
     mn, mx = impresion["Texto"][0].caja()
