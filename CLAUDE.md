@@ -33,6 +33,7 @@ galería, el motor o un skill, propón `sdd`; si es una tarea puntual, hazla.
 | Producción e impresión | `colecta-full` | Cuándo programar la colecta a Full, cuánto mandar y en qué orden imprimir. |
 | | `optimizar-pieza` | Arreglar una pieza puntual: acabado, peso, paredes, bordes. |
 | | `transform` | Paquete completo de mejoras a una pieza: capa, soporte, tamaño, placa llena. |
+| Lectura | `reporte-visual` | Cualquier análisis en un PDF con gráficas y poco texto, que se abre solo. El usuario prefiere ver a leer. |
 | Código | `sdd` | Requisitos → diseño → tareas → implementación, con aprobación en cada paso. |
 
 ### Código
@@ -79,5 +80,8 @@ El repo es **público**.
 - **Precheck antes del 3MF**: al crear o modificar una pieza (cualquier
   skill), enseñar el mosaico de `generadores/precheck.py` —todos los lados, con
   perspectiva— y esperar el visto bueno antes de armar el `.3mf` o laminar.
+- **Ver antes que leer**: los análisis (mes, semana, publicidad, colecta) se
+  entregan como PDF de `reporte-visual`; en el chat va solo la frase
+  principal, las acciones y la ruta.
 - **Cierre = PR + merge, sin preguntar**: cuando el usuario dé la tarea por
   cerrada, commit, push, PR contra `main` y `gh pr merge --merge` automático.
