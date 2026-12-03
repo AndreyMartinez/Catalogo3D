@@ -4,13 +4,13 @@
     {"foto": "Siembra_feed_libre_1.jpg", "formato": "feed",
      "titulo": "Tu cocina,\n*en orden*", "boton": "Con regalo sorpresa",
      "salida": "01_Siembra_feed.jpg"},
-    {"foto": "Arco_feed_libre_1.jpg", "formato": "feed",
-     "titulo": "¿Otra vez perdiste\nel *control*?", "boton": "Con regalo sorpresa",
-     "salida": "02_Arco_feed.jpg", "tam": 72},
+    {"foto": "Arco_feed_v2_libre_1.jpg", "formato": "feed",
+     "titulo": "¿Perdiste el *control*?", "boton": "Con regalo sorpresa",
+     "salida": "02_Arco_feed.jpg", "tam": 70, "y": 0.075},
     {"foto": "Siembra_historia_libre_1.jpg", "formato": "historia",
      "titulo": "Adiós al cajón\n*revuelto*", "boton": "Toca el enlace",
      "salida": "11_Siembra_historia.jpg", "y": 0.105},
-    {"foto": "Arco_historia_libre_1.jpg", "formato": "historia",
+    {"foto": "Arco_historia_v2_libre_1.jpg", "formato": "historia",
      "titulo": "Tus 4 controles,\n*siempre a la mano*", "boton": "Toca el enlace",
      "salida": "12_Arco_historia.jpg", "tam": 76, "y": 0.105}
   ]
