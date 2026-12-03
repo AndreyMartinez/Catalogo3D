@@ -1,0 +1,17 @@
+{
+  "carpeta": "~/Desktop/own design 3d/Pruebas de productos/fotos/redes_siembra_arco_2026-12",
+  "piezas": [
+    {"foto": "Siembra_feed_libre_1.jpg", "formato": "feed",
+     "titulo": "Tu cocina,\n*en orden*", "boton": "Con regalo sorpresa",
+     "salida": "01_Siembra_feed.jpg"},
+    {"foto": "Arco_feed_libre_1.jpg", "formato": "feed",
+     "titulo": "¿Otra vez perdiste\nel *control*?", "boton": "Con regalo sorpresa",
+     "salida": "02_Arco_feed.jpg", "tam": 72},
+    {"foto": "Siembra_historia_libre_1.jpg", "formato": "historia",
+     "titulo": "Adiós al cajón\n*revuelto*", "boton": "Toca el enlace",
+     "salida": "11_Siembra_historia.jpg", "y": 0.105},
+    {"foto": "Arco_historia_libre_1.jpg", "formato": "historia",
+     "titulo": "Tus 4 controles,\n*siempre a la mano*", "boton": "Toca el enlace",
+     "salida": "12_Arco_historia.jpg", "tam": 76, "y": 0.105}
+  ]
+}

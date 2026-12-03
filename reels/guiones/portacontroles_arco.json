@@ -1,0 +1,55 @@
+{
+  "salida": "~/Desktop/own design 3d/Pruebas de productos/reels/Portacontroles_Arco_v1.mp4",
+  "tomas": [
+    {
+      "video": "~/Desktop/own design 3d/Pruebas de productos/reels/tomas/arco_toma_v2.mp4"
+    }
+  ],
+  "textos": [
+    {
+      "t0": 0.1,
+      "t1": 2.8,
+      "texto": "¿Otra vez perdiste\nel *control*?",
+      "y": 0.22,
+      "tam": 76
+    },
+    {
+      "t0": 3.2,
+      "t1": 6.0,
+      "texto": "Ahora siempre\n*sabes dónde está*",
+      "y": 0.22
+    },
+    {
+      "t0": 6.4,
+      "t1": 8.9,
+      "texto": "*4 espacios*\npara tus controles",
+      "y": 0.22,
+      "tam": 72
+    },
+    {
+      "t0": 9.2,
+      "t1": 11.3,
+      "texto": "Con *regalo sorpresa*",
+      "y": 0.22
+    },
+    {
+      "t0": 11.6,
+      "t1": 15.0,
+      "texto": "Pídelo hoy",
+      "y": 0.255,
+      "tam": 70,
+      "boton": true
+    }
+  ],
+  "sello": {
+    "t0": 11.5,
+    "t1": 15.0,
+    "guino": [
+      12.4,
+      13.7
+    ],
+    "lado": 230,
+    "x": 165,
+    "y": 262
+  }
+}
