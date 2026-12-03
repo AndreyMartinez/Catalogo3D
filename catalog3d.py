@@ -26,6 +26,8 @@ Lee tus proyectos .3mf de Bambu Studio y muestra en el navegador:
   - Muestra también los .3mf de todas las subcarpetas
   - Pestaña "Descargas": ve los .3mf que tienes en ~/Downloads y
     muévelos con un botón a tu carpeta de diseños
+  - Pestaña "Corporativo": la subcarpeta «Corporativo», regalos con marca de
+    otras empresas, aparte del catálogo de venta
 
 No requiere instalar nada: solo Python 3 (stdlib).
 
@@ -1268,6 +1270,7 @@ def pagina_html(carpeta: Path):
   <div class="tabs">
     <button class="tab activo" id="tab-mios" onclick="cambiarVista('mios')">Mis diseños</button>
     <button class="tab" id="tab-pruebas" onclick="cambiarVista('pruebas')">🧪 Pruebas de productos</button>
+    <button class="tab" id="tab-corporativo" onclick="cambiarVista('corporativo')">🏢 Corporativo</button>
     <button class="tab" id="tab-pendientes" onclick="cambiarVista('pendientes')">⏳ Por cargar</button>
     <button class="tab" id="tab-cargados" onclick="cambiarVista('cargados')">✓ Con información</button>
     <button class="tab" id="tab-descargas" onclick="cambiarVista('descargas')">Descargas</button>
@@ -1442,13 +1445,19 @@ let vista = 'mios';
 /* «Por cargar» y «Con información» son la misma carpeta vista con un
    filtro: los diseños a los que todavía les falta un dato para cerrar la
    cuenta, y los que ya la tienen completa. */
-function esMio(){ return vista==='mios' || vista==='pendientes' || vista==='cargados' || vista==='pruebas'; }
+function esMio(){ return vista==='mios' || vista==='pendientes' || vista==='cargados' || vista==='pruebas' || vista==='corporativo'; }
 
 /* «Pruebas de productos» es la subcarpeta de lo que se está probando: se ve
    en su propia pestaña y no se mezcla con «Mis diseños» ni sus filtros. */
 const CARPETA_PRUEBAS = 'Pruebas de productos';
 function enPruebas(d){ return d.subcarpeta === CARPETA_PRUEBAS; }
-function misSinPruebas(){ return disenosMios.filter(d => !enPruebas(d)); }
+/* «Corporativo»: regalos y piezas con marca de otras empresas (Stratboost);
+   no son del catálogo de venta, así que tampoco se mezclan con él. */
+const CARPETA_CORPORATIVO = 'Corporativo';
+function enCorporativo(d){
+  return d.subcarpeta === CARPETA_CORPORATIVO || d.subcarpeta.startsWith(CARPETA_CORPORATIVO + '/');
+}
+function misSinPruebas(){ return disenosMios.filter(d => !enPruebas(d) && !enCorporativo(d)); }
 
 function hayTarjetas(){ return vista!=='crear' && vista!=='negocio'; }
 
@@ -1456,6 +1465,7 @@ function activos(){
   if(!hayTarjetas()) return [];    // Crear y Mi negocio no tienen tarjetas
   if(vista==='descargas') return disenosDescargas;
   if(vista==='pruebas') return disenosMios.filter(enPruebas);
+  if(vista==='corporativo') return disenosMios.filter(enCorporativo);
   if(vista==='pendientes') return misSinPruebas().filter(d => !tieneInfo(d));
   if(vista==='cargados') return misSinPruebas().filter(d => tieneInfo(d));
   return misSinPruebas();
@@ -1853,6 +1863,7 @@ function render(){
       vista==='pendientes' ? 'Todos tus diseños ya tienen su información cargada.' :
       vista==='cargados'   ? 'Todavía no le has cargado la información a ningún diseño.' :
       vista==='pruebas'    ? 'No hay productos en prueba. Usa «🧪 A pruebas» en una tarjeta de Mis diseños.' :
+      vista==='corporativo' ? 'No hay diseños corporativos. Ponlos en la subcarpeta «Corporativo» de tu carpeta de diseños.' :
                              'No se encontraron archivos .3mf.';
   }
   else empty.style.display='none';
@@ -1898,7 +1909,7 @@ function render(){
       : '';
 
     // va en la fila de MercadoLibre, del mismo tamaño que «Vincular ML»
-    const botonPruebas = esMio() && !enPruebas(d)
+    const botonPruebas = esMio() && !enPruebas(d) && !enCorporativo(d)
       ? `<button class="btn apruebas" onclick="moverAPruebas(${i})" title="Mover a Pruebas de productos">🧪 A pruebas</button>`
       : '';
 
@@ -1934,7 +1945,9 @@ function actualizarPestanas(){
   document.getElementById('tab-cargados').textContent =
     '✓ Con información · ' + (mios.length - pendientes);
   document.getElementById('tab-pruebas').textContent =
-    '🧪 Pruebas de productos · ' + (disenosMios.length - mios.length);
+    '🧪 Pruebas de productos · ' + disenosMios.filter(enPruebas).length;
+  document.getElementById('tab-corporativo').textContent =
+    '🏢 Corporativo · ' + disenosMios.filter(enCorporativo).length;
 }
 
 function marcar(i){
@@ -2161,7 +2174,7 @@ async function cargarDescargas(){
 
 function cambiarVista(v){
   vista = v;
-  ['mios','pruebas','pendientes','cargados','descargas','negocio','crear'].forEach(k =>
+  ['mios','pruebas','corporativo','pendientes','cargados','descargas','negocio','crear'].forEach(k =>
     document.getElementById('tab-'+k).classList.toggle('activo', v===k));
 
   const esCrear = v==='crear', esNegocio = v==='negocio';
