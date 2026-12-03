@@ -1,0 +1,29 @@
+{
+  "carpeta": "~/Desktop/own design 3d/Pruebas de productos/fotos/redes_ondas_2026-12",
+  "piezas": [
+    {"foto": "Curvo_Ondas_feed_libre_1.jpg", "formato": "feed",
+     "titulo": "Cada cubierto\n*en su lugar*", "boton": "Con regalo sorpresa",
+     "salida": "01_Curvo_Ondas_feed.jpg"},
+    {"foto": "Olas_feed_libre_1.jpg", "formato": "feed",
+     "titulo": "Textura de *olas*\npara tu cocina", "boton": "Con regalo sorpresa",
+     "salida": "02_Olas_feed.jpg"},
+    {"foto": "Redondo_Ondas_feed_libre_1.jpg", "formato": "feed",
+     "titulo": "Un remolino\nde *orden*", "boton": "Con regalo sorpresa",
+     "salida": "03_Redondo_Ondas_feed.jpg"},
+    {"foto": "Curvo_Ondas_historia_libre_1.jpg", "formato": "historia",
+     "titulo": "Ondas suaves,\ncocina *en orden*", "boton": "Toca el enlace",
+     "salida": "11_Curvo_Ondas_historia.jpg"},
+    {"foto": "Olas_historia_libre_1.jpg", "formato": "historia",
+     "titulo": "Tu cocina merece\nalgo *más bonito*", "boton": "Toca el enlace",
+     "salida": "12_Olas_historia.jpg"},
+    {"foto": "Redondo_Ondas_historia_libre_1.jpg", "formato": "historia",
+     "titulo": "¿Tu cajón de cubiertos\nes un *caos*?", "boton": "Toca el enlace",
+     "salida": "13_Redondo_Ondas_historia.jpg", "tam": 74}
+  ],
+  "coleccion": {
+    "fotos": ["Curvo_Ondas_feed_libre_1.jpg", "Olas_feed_libre_1.jpg",
+              "Redondo_Ondas_feed_libre_1.jpg"],
+    "titulo": "Colección *Ondas*", "boton": "¿Cuál va en tu cocina?",
+    "salida": "00_Coleccion_Ondas_portada.jpg"
+  }
+}

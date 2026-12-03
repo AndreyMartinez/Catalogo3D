@@ -44,7 +44,7 @@ FIDELIDAD = (
     "a real photograph of a matte PLA 3D print in {color} (recolor it if the reference "
     "shows another color), with very fine horizontal "
     "layer lines visible up close. No text, no logos, no watermark, no packaging. "
-    "Square 1:1 photo, product in sharp focus, natural colors."
+    "{formato} photo, product in sharp focus, natural colors."
 )
 
 ESCENAS = {
@@ -118,10 +118,11 @@ def modelos():
         print("La llave funciona, pero no aparece ningún modelo de imagen.")
 
 
-def generar(modelo, ref, texto, tam=None):
+def generar(modelo, ref, texto, tam=None, aspecto="1:1"):
     """Una imagen: referencia + instrucciones → bytes y su extensión.
 
     `tam` (1K, 2K o 4K) pide más resolución; solo lo aceptan los modelos Pro.
+    `aspecto`: 1:1 para ML; 4:5 (feed) o 9:16 (historias) para Instagram.
     """
     tipo = mimetypes.guess_type(str(ref))[0] or "image/png"
     cuerpo = {
@@ -131,7 +132,7 @@ def generar(modelo, ref, texto, tam=None):
             {"text": texto},
         ]}],
         "generationConfig": {"responseModalities": ["IMAGE"],
-                             "imageConfig": {"aspectRatio": "1:1"}},
+                             "imageConfig": {"aspectRatio": aspecto}},
     }
     if tam:
         cuerpo["generationConfig"]["imageConfig"]["imageSize"] = tam
@@ -160,6 +161,8 @@ def main():
     ap.add_argument("--modelo", default=MODELO)
     ap.add_argument("--tam", choices=["1K", "2K", "4K"],
                     help="resolución (solo modelos Pro, p. ej. gemini-3-pro-image)")
+    ap.add_argument("--aspecto", default="1:1", choices=["1:1", "4:5", "3:4", "9:16"],
+                    help="proporción: 1:1 ML; 4:5 feed o 9:16 historias de Instagram")
     ap.add_argument("--salida", default=str(SALIDA))
     ap.add_argument("--modelos", action="store_true", help="lista los modelos de imagen y sale")
     ap.add_argument("--guardar-llave", action="store_true",
@@ -176,12 +179,15 @@ def main():
     carpeta = Path(a.salida).expanduser()
     carpeta.mkdir(parents=True, exist_ok=True)
     escenas = {"libre": a.prompt} if a.prompt else {k: ESCENAS[k] for k in a.escenas}
-    base = FIDELIDAD.format(color=a.color,
+    formato = {"1:1": "Square 1:1", "4:5": "Vertical 4:5", "3:4": "Vertical 3:4",
+               "9:16": "Tall vertical 9:16"}[a.aspecto]
+    base = FIDELIDAD.format(color=a.color, formato=formato,
                             detalle=(a.detalle.strip() + " ") if a.detalle else "")
     for clave, escena in escenas.items():
         for i in range(1, a.n + 1):
             try:
-                datos, ext = generar(a.modelo, a.referencia, base + " Scene: " + escena, a.tam)
+                datos, ext = generar(a.modelo, a.referencia, base + " Scene: " + escena,
+                                     a.tam, a.aspecto)
             except RuntimeError as e:
                 print("  %s %d: %s" % (clave, i, e), file=sys.stderr)
                 continue

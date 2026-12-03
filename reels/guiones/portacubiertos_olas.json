@@ -1,0 +1,56 @@
+{
+  "salida": "~/Desktop/own design 3d/Pruebas de productos/reels/Portacubiertos_Olas_v1.mp4",
+  "tomas": [
+    {
+      "video": "~/Desktop/own design 3d/Pruebas de productos/reels/tomas/olas_toma_v1.mp4"
+    }
+  ],
+  "textos": [
+    {
+      "t0": 0.1,
+      "t1": 3.6,
+      "texto": "Tu cocina merece\nalgo *más bonito*",
+      "y": 0.22,
+      "tam": 80
+    },
+    {
+      "t0": 4.0,
+      "t1": 6.6,
+      "texto": "Textura de *olas*\nque se ve y se siente",
+      "y": 0.22,
+      "tam": 72
+    },
+    {
+      "t0": 7.0,
+      "t1": 9.2,
+      "texto": "*3 compartimentos*\npara tus cubiertos",
+      "y": 0.22,
+      "tam": 72
+    },
+    {
+      "t0": 9.5,
+      "t1": 11.3,
+      "texto": "Con *regalo sorpresa*",
+      "y": 0.22
+    },
+    {
+      "t0": 11.6,
+      "t1": 15.0,
+      "texto": "Pídelo hoy",
+      "y": 0.255,
+      "tam": 70,
+      "boton": true
+    }
+  ],
+  "sello": {
+    "t0": 11.5,
+    "t1": 15.0,
+    "guino": [
+      12.4,
+      13.7
+    ],
+    "lado": 230,
+    "x": 165,
+    "y": 262
+  }
+}
