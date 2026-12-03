@@ -1,0 +1,7 @@
+{
+  "carpeta": "~/Desktop/own design 3d/Pruebas de productos/fotos/redes_siembra_arco_2026-12",
+  "piezas": [
+    {"foto": "Siembra_feed_libre_1.jpg", "formato": "feed", "titulo": "Tu cocina,\n*en orden*", "boton": "Con regalo sorpresa", "salida": "01_Siembra_feed.jpg"},
+    {"foto": "Siembra_historia_libre_1.jpg", "formato": "historia", "titulo": "Adiós al cajón\n*revuelto*", "boton": "Toca el enlace", "salida": "11_Siembra_historia.jpg", "y": 0.105}
+  ]
+}

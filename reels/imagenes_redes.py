@@ -13,12 +13,13 @@ Formato del JSON (rutas relativas al JSON o absolutas, ~ permitido):
   "piezas": [
     {"foto": "Curvo_feed.jpg", "formato": "feed",       # feed | historia
      "titulo": "Cada cubierto\\n*en su lugar*", "boton": "Con regalo sorpresa",
-     "salida": "Curvo_Ondas_feed_post.jpg"}
+     "salida": "Curvo_Ondas_feed_post.jpg",
+     "tam": 76, "y": 0.11, "foco_y": 0.5}           # opcionales
   ],
   "coleccion": {"fotos": ["a.jpg", "b.jpg", "c.jpg"], "titulo": "Colección *Ondas*",
                 "boton": "...", "salida": "coleccion.jpg"}
 }
-En historias el tercio de abajo queda libre para el sticker de enlace.
+En historias el centro de abajo queda libre para el sticker de enlace.
 """
 
 import json
@@ -43,12 +44,13 @@ def llenar(foto, w, h, foco_y=0.5):
     return im.crop((x, y, x + w, y + h))
 
 
-def componer(fondo, titulo, boton=None, formato="feed", tam_titulo=None):
+def componer(fondo, titulo, boton=None, formato="feed", tam_titulo=None, y=None):
+    """`y`: centro del título como fracción de la altura (por omisión 0.15 feed, 0.19 historia)."""
     w, h = fondo.size
     lienzo = fondo.convert("RGBA")
     tam = tam_titulo or (76 if formato == "feed" else 84)
     eti = etiqueta(titulo, tam=tam)
-    cy = int(h * (0.15 if formato == "feed" else 0.19))
+    cy = int(h * (y or (0.15 if formato == "feed" else 0.19)))
     lienzo.alpha_composite(eti, ((w - eti.width) // 2, cy - eti.height // 2))
     if boton:
         b = etiqueta(boton, tam=46, peso="bold", fondo=ROSA, color=CREMA, acento=CARBON,
@@ -56,8 +58,8 @@ def componer(fondo, titulo, boton=None, formato="feed", tam_titulo=None):
         by = cy + eti.height // 2 + 10
         lienzo.alpha_composite(b, ((w - b.width) // 2, by))
     s = sello_redondo("abierto", 150 if formato == "feed" else 170)
-    lienzo.alpha_composite(s, (w - s.width - 10, h - s.height - 10) if formato == "feed"
-                           else (w - s.width - 10, 70))
+    # Abajo a la derecha; en historias, arriba del margen que tapa la barra de respuesta.
+    lienzo.alpha_composite(s, (w - s.width - 10, h - s.height - (10 if formato == "feed" else 170)))
     return lienzo.convert("RGB")
 
 
@@ -85,7 +87,7 @@ def main():
         w, h = TAMANOS[p.get("formato", "feed")]
         fondo = llenar(carpeta / p["foto"], w, h, p.get("foco_y", 0.5))
         im = componer(fondo, p["titulo"], p.get("boton"), p.get("formato", "feed"),
-                      p.get("tam"))
+                      p.get("tam"), p.get("y"))
         destino = salida / p["salida"]
         im.save(destino, quality=92)
         print(destino)
