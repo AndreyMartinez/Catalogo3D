@@ -121,6 +121,48 @@ def pedir(ruta: str, params: dict = None, reintento=True):
         raise ErrorML(f"GET {url}\n  -> {e.code}: {detalle}") from None
 
 
+def enviar(metodo: str, ruta: str, cuerpo=None, encabezados: dict = None,
+           reintento=True):
+    """PUT/POST/DELETE autenticado con cuerpo JSON. Mismo refresco de token
+    que `pedir`. Devuelve el JSON de la respuesta (o {} si viene vacía)."""
+    url = API + ruta
+    datos = None if cuerpo is None else json.dumps(cuerpo).encode("utf-8")
+    cab = {"Authorization": f"Bearer {_token_vigente()}",
+           "Accept": "application/json",
+           "Content-Type": "application/json"}
+    cab.update(encabezados or {})
+    pedido = urllib.request.Request(url, data=datos, method=metodo,
+                                    headers=cab)
+    try:
+        with urllib.request.urlopen(pedido, timeout=45) as r:
+            texto = r.read()
+            return json.loads(texto) if texto.strip() else {}
+    except urllib.error.HTTPError as e:
+        if e.code == 401 and reintento:
+            refrescar()
+            return enviar(metodo, ruta, cuerpo, encabezados, reintento=False)
+        detalle = e.read().decode("utf-8", "replace")[:600]
+        raise ErrorML(f"{metodo} {url}\n  -> {e.code}: {detalle}") from None
+
+
+def pedir_con_encabezados(ruta: str, params: dict = None):
+    """GET que además devuelve los encabezados de la respuesta (el stock de
+    user products trae `x-version`, que el PUT exige)."""
+    url = API + ruta
+    if params:
+        url += "?" + urllib.parse.urlencode(
+            {k: v for k, v in params.items() if v is not None})
+    pedido = urllib.request.Request(
+        url, headers={"Authorization": f"Bearer {_token_vigente()}",
+                      "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(pedido, timeout=45) as r:
+            return json.loads(r.read()), dict(r.headers)
+    except urllib.error.HTTPError as e:
+        detalle = e.read().decode("utf-8", "replace")[:600]
+        raise ErrorML(f"GET {url}\n  -> {e.code}: {detalle}") from None
+
+
 def url_autorizacion(site="MLM"):
     cred = cargar_credenciales()
     dominio = {"MLM": "com.mx", "MLA": "com.ar", "MLB": "com.br",
