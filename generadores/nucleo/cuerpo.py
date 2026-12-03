@@ -468,7 +468,10 @@ def construir(p, calidad="final"):
                     continue
                 if M.distancia_al_borde(adentro, (cx, cy)) < radio + 1.2:
                     continue
-                if any(abs(cx - d) < radio + grosor_div / 2 + 0.8 for d in posiciones):
+                # `drenaje_evitar_x`: divisores o costillas que el generador
+                # pone por su cuenta (no salen de `ranuras`).
+                if any(abs(cx - d) < radio + grosor_div / 2 + 0.8
+                       for d in list(posiciones) + list(p.get("drenaje_evitar_x", ()))):
                     continue
                 huecos.append(M.circulo_puntos(cx, cy, radio, 10))
 
