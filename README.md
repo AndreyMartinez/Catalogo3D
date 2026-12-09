@@ -579,6 +579,9 @@ python3 catalog3d.py "/ruta/a/tu/carpeta"
 
 Se abre solo en `http://127.0.0.1:8770/`. Para cerrar: `Ctrl+C` en la terminal.
 
+Guía completa para encenderla, qué vive fuera del repo y qué hacer cuando
+algo falla: [LEVANTAR.md](LEVANTAR.md).
+
 ## Requisitos
 
 Solo Python 3 (librería estándar). No hay que instalar nada más.

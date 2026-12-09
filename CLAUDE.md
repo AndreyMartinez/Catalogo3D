@@ -38,7 +38,11 @@ galería, el motor o un skill, propón `sdd`; si es una tarea puntual, hazla.
 
 ### Código
 
-- `catalog3d.py` — la galería (servidor local, solo biblioteca estándar).
+- `catalog3d.py` — la galería (servidor local, solo biblioteca estándar). A su
+  lado: `finanzas.py` (compras, deuda, hoja de Google con `finanzas_sheets.gs`),
+  `semana_ml.py` (la semana de MercadoLibre en Mi negocio, cada domingo 20:00)
+  y `facturas.py` (facturas por mes y paquete para el contador). Datos en
+  `~/.catalogo3d/`; pruebas: `python3 pruebas_galeria.py`.
 - `generadores/` — motor paramétrico de recipientes (`crear.py`, recetas en
   `disenos.py`, núcleo en `nucleo/`) y scripts de piezas propias
   (`huevo_lowpoly.py`, `portacepillos_rapido.py`…). `precheck.py` saca el mosaico
