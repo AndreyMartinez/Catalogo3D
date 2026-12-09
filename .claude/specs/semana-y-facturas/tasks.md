@@ -193,3 +193,14 @@ Este trabajo sale en el mismo PR que `galeria-rediseno`, porque comparten
   datos inventados de las pruebas), en escritorio y a 375 px, sin errores
   de consola. Pruebas: 143 OK; node: «todo bien».
 
+## Prueba con la hoja real (2026-12-08)
+
+- La hoja contestaba con el script v2; el usuario pegó y publicó la v4 como
+  «Nueva versión» (misma URL) y `leer` ya devuelve `version: 4`.
+- Un abono desde Finanzas se guardó en la hoja sin aviso de script viejo
+  (lo confirmó el usuario).
+- «Traer la semana» real: las 9 semanas guardadas subieron a la hoja
+  (`pendientes_hoja` de 9 a 0) y se trajo la semana en curso.
+- Queda para la siguiente vuelta: una factura real con su paquete del mes,
+  la fila escrita a mano con «Traer de la hoja» y revisar a ojo que las
+  pestañas ajenas sigan iguales. Por eso la tarea 11 sigue abierta.
