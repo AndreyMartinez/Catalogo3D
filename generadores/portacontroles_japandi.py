@@ -15,14 +15,14 @@ con el piso subido para que los controles chicos no se pierdan al fondo.
 Por defecto escribe el STL armado (caja + patas puestas) y la miniatura,
 que es lo que pide el precheck. El .3mf solo con --3mf, ya con el visto
 bueno: ahí van la caja y las patas por separado, las patas de pie con el
-perno hacia arriba, del mismo negro que la caja (11-29: el usuario las
+perno roscado hacia arriba, del mismo negro que la caja (11-29: el usuario las
 quiere negras; el proyecto lleva el filamento en negro para verlo así).
 
 Pared: mide `valle` parejo; la caña sale `relieve` y la cara de adentro la sigue (v3).
 En la banda lisa la cara de adentro sigue a la de afuera, así la pared mide
 lo mismo (`valle`) y no se llena de relleno de hueco. Justo bajo el
 arranque de la estría la cara de adentro se mete en rampa (menos de 45°).
-Las patas entran en agujeros ciegos del fondo, que es macizo de 6 mm.
+Las patas se atornillan en agujeros roscados del fondo, macizo de 8 mm (v7).
 """
 
 import argparse
@@ -56,17 +56,25 @@ P = {
     "valle": 2.0,            # pared en el valle: 2 vueltas, 4 hilos macizos
     "vueltas": 2,            # wall_loops por lado (2 = 4 hilos en la pared)
     "canto": 5.0,            # radio del canto de abajo de la banda
-    "piso": 6.0,             # fondo macizo donde entran las patas
+    "piso": 8.0,             # fondo macizo donde se atornillan las patas
+                             # (v7: 8 para la rosca; v1-v6: 6)
     "divisor": 3.0,
     "filete": 3.0,
     "baja_divisor": 12.0,    # los divisores quedan bajo el borde
-    "alza": 10.0,            # piso de los compartimentos sobre el fondo
-                             # (v4: 84 de hondo; v1-v3: 16)
+    "alza": 8.0,             # piso de los compartimentos sobre el fondo:
+                             # piso + alza = 16 siempre (84 de hondo); v7: 8
+                             # porque el fondo subió a 8; v4-v6: 10; v1-v3: 16
     "pata_alto": 12.0,
     "pata_arriba": 7.5,      # radio donde toca la caja
     "pata_abajo": 5.5,       # radio en la mesa
-    "perno": 3.0,            # radio del perno (agujero +0.2 de holgura)
-    "perno_largo": 4.5,
+    # v7 (12-06): patas de rosca. El perno liso de Ø 6 quedaba flojo y el
+    # de costillas a presión rompió la caja. Rosca de 45° (imprime sin
+    # soporte de pie), paso grueso y holgura de 0.3 por lado.
+    "rosca_d": 10.0,         # diámetro exterior del perno roscado
+    "rosca_paso": 2.5,
+    "rosca_alto": 0.9,       # hondo del filete
+    "rosca_holgura": 0.3,    # por lado, entre perno y agujero
+    "rosca_largo": 6.5,      # del perno; el agujero es 0.7 más hondo
     "pata_x": 22.0,          # centro de la pata, desde la orilla de la caja
     "pata_y": 18.0,
     "puntos_cana": 8,
@@ -95,12 +103,44 @@ def canto(p, z):
     return r - math.sqrt(r * r - (r - z) ** 2)
 
 
-def agujeros(p, holgura=0.2, lados=24):
-    """Los 4 agujeros de las patas, en planta."""
+def agujeros(p):
+    """Los 4 agujeros de las patas, en planta: (x, y, radio exterior)."""
     ax = p["ancho"] / 2 - p["pata_x"]
     ay = p["fondo"] / 2 - p["pata_y"]
-    return [(sx * ax, sy * ay, p["perno"] + holgura)
+    return [(sx * ax, sy * ay, p["rosca_d"] / 2 + p["rosca_holgura"])
             for sx in (-1, 1) for sy in (-1, 1)]
+
+
+ROSCA_LADOS = 90
+
+
+def filete(p, z, t):
+    """0 en la raíz, 1 en la cresta: trapecio de flancos a 45° que sube
+    a la derecha (rosca derecha, se aprieta en sentido del reloj)."""
+    paso, alto = p["rosca_paso"], p["rosca_alto"]
+    u = (z / paso - t / (2 * math.pi)) % 1.0
+    a = alto / paso                    # flanco a 45°: sube lo mismo que entra
+    f = (1.0 - 2 * a) / 2
+    if u < a:
+        return u / a
+    if u < a + f:
+        return 1.0
+    if u < 2 * a + f:
+        return 1.0 - (u - a - f) / a
+    return 0.0
+
+
+def radio_rosca(p, z, t, agujero):
+    """Radio del perno (o del agujero, con holgura) a la altura z desde
+    donde empieza la rosca y al ángulo t."""
+    r = p["rosca_d"] / 2 - p["rosca_alto"] * (1 - filete(p, z, t))
+    return r + p["rosca_holgura"] if agujero else r
+
+
+def anillos_rosca(z0, z1):
+    paso = 2.5 / 36
+    n = max(2, int(math.ceil((z1 - z0) / paso)))
+    return [z0 + (z1 - z0) * k / n for k in range(n + 1)]
 
 
 def caja(p, con_agujeros=True):
@@ -163,33 +203,46 @@ def caja(p, con_agujeros=True):
             j = (i + 1) % n
             m.cara(c_abajo, ext[0][j], ext[0][i])
         return m, canas
-    lados = 24
-    huecos = [M.circulo_puntos(hx, hy, r, lados) for hx, hy, r in agujeros(p)]
+    lados = ROSCA_LADOS
+    angulos = [2 * math.pi * k / lados for k in range(lados)]
+    hondo = p["rosca_largo"] + 0.7
+    assert hondo <= p["piso"] - 0.5, "el agujero rompe el fondo"
+    boca = p["rosca_d"] / 2 + p["rosca_holgura"] + 0.6   # chaflán de entrada
+
+    def radio(z, t):
+        return max(radio_rosca(p, z, t, True), boca - z)
+
+    zs = anillos_rosca(0.0, hondo)
+    centros = [(hx, hy) for hx, hy, _ in agujeros(p)]
+    huecos = [[(hx + radio(0.0, t) * math.cos(t), hy + radio(0.0, t) * math.sin(t))
+               for t in angulos] for hx, hy in centros]
     borde = [m.v[i][:2] for i in ext[0]]
     puntos, tris, ok = M.triangular(borde, huecos)
     assert ok, "no se pudo triangular el fondo"
     indice = {}
     for i in ext[0]:
         indice[_clave(m.v[i])] = i
-    fondos = []
-    for h in huecos:
+    aros_h = []
+    for (hx, hy), h in zip(centros, huecos):
         abajo = [m.punto(x, y, 0.0) for x, y in h]
         for q, i in zip(h, abajo):
             indice[_clave(q)] = i
-        fondos.append(abajo)
+        aros = [abajo] + [[m.punto(hx + radio(z, t) * math.cos(t),
+                                   hy + radio(z, t) * math.sin(t), z)
+                           for t in angulos] for z in zs[1:]]
+        aros_h.append(aros)
     for a, b, cc in tris:
         ia, ib, ic = (indice[_clave(puntos[k])] for k in (a, b, cc))
         m.cara(ia, ic, ib)                       # mira a −Z
-    hondo = p["perno_largo"] + 0.5
-    for (hx, hy, _), abajo in zip(agujeros(p), fondos):
-        arriba = [m.punto(m.v[i][0], m.v[i][1], hondo) for i in abajo]
-        for k in range(lados):
-            k2 = (k + 1) % lados
-            m.quad(abajo[k], arriba[k], arriba[k2], abajo[k2])
+    for (hx, hy), aros in zip(centros, aros_h):
+        for lo, hi in zip(aros, aros[1:]):
+            for k in range(lados):
+                k2 = (k + 1) % lados
+                m.quad(lo[k], hi[k], hi[k2], lo[k2])
         techo = m.punto(hx, hy, hondo)
         for k in range(lados):
             k2 = (k + 1) % lados
-            m.cara(techo, arriba[k2], arriba[k])
+            m.cara(techo, aros[-1][k2], aros[-1][k])
     return m, canas
 
 
@@ -199,17 +252,27 @@ def _clave(q):
 
 # ── Patas ─────────────────────────────────────────────────────────────────
 
-def pata(p, lados=40):
-    """Cono truncado con el perno arriba, de pie como se imprime y como va
-    puesta: angosta en la mesa, ancha donde toca la caja."""
-    h, pl = p["pata_alto"], p["perno_largo"]
-    r0, r1, rp = p["pata_abajo"], p["pata_arriba"], p["perno"]
-    perfil = [(r0 - 0.6, 0.0), (r0, 0.6), (r1, h - 0.6), (r1 - 0.6, h),
-              (rp, h), (rp, h + pl - 0.5), (rp - 0.5, h + pl)]
+def pata(p):
+    """Cono truncado con el perno roscado arriba, de pie como se imprime y
+    como va puesta: angosta en la mesa, ancha donde toca la caja. Se
+    atornilla hasta que el hombro asienta en el fondo."""
+    h, pl = p["pata_alto"], p["rosca_largo"]
+    r0, r1 = p["pata_abajo"], p["pata_arriba"]
+    lados = ROSCA_LADOS
+    angulos = [2 * math.pi * k / lados for k in range(lados)]
+    punta = p["rosca_d"] / 2 - p["rosca_alto"] - 0.3
+
+    def fijo(radio):
+        return lambda z, t: radio
+
+    def perno(z, t):                    # chaflán de 45° en la punta
+        return min(radio_rosca(p, z - h, t, False), punta + (h + pl - z))
+
+    perfil = [(fijo(r0 - 0.6), 0.0), (fijo(r0), 0.6), (fijo(r1), h - 0.6),
+              (fijo(r1 - 0.6), h)] + [(perno, z) for z in anillos_rosca(h, h + pl)]
     m = M.Malla()
-    aros = [[m.punto(r * math.cos(2 * math.pi * k / lados),
-                     r * math.sin(2 * math.pi * k / lados), z)
-             for k in range(lados)] for r, z in perfil]
+    aros = [[m.punto(r(z, t) * math.cos(t), r(z, t) * math.sin(t), z)
+             for t in angulos] for r, z in perfil]
     for a, b in zip(aros, aros[1:]):
         for k in range(lados):
             k2 = (k + 1) % lados
