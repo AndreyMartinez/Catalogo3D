@@ -1,6 +1,6 @@
 # Portacontroles Japandi
 
-Generador propio: `generadores/portacontroles_japandi.py` → `Pruebas de productos/Portacontroles_Japandi.3mf`.
+Generador propio: `generadores/portacontroles_japandi.py` → `Portacontroles_Japandi.3mf` (raíz de `own design 3d/`; antes en `Pruebas de productos/`).
 
 ## Origen (11-29)
 
@@ -42,6 +42,25 @@ Las patas van aparte, con un perno que entra en agujeros ciegos del fondo macizo
   - 6 fotos con IA, sin la de medidas (el usuario la quitó).
   - En el tablero de `producto-nuevo` como `portacontroles-japandi`.
 
+## 2026-12-06/07 (v7) — «las patas se le caen» → «se rompió, que las patas sean de rosca»
+
+Ya impreso (v6). El perno liso era Ø 6.0 en un agujero de Ø 6.4: se caían.
+
+- **Intento 1 (12-06, descartado):** perno con 6 costillas a presión, juego de prueba Ø 6.6/6.8/7.0. Al meterlas se rompió la pieza. Lección: en PLA, el ajuste a presión en un fondo impreso revienta; mejor rosca con holgura.
+- **v7 (12-07): patas de rosca.**
+  - Perno roscado Ø 10, paso 2.5, filete 0.9 con flancos a 45° (imprime de pie sin soporte), 6.5 de largo (≈ 2.6 vueltas), chaflán en la punta.
+  - Agujero roscado en la caja con 0.3 de holgura por lado, 7.2 de hondo y chaflán de entrada en la boca.
+  - Fondo macizo 6 → 8 mm y alza 10 → 8: los compartimentos siguen de 84 de hondo; por fuera, igual (163.8 × 78.8 × 112).
+  - Las cajas v6 ya impresas (agujero liso Ø 6.4) no sirven con estas patas.
+  - 3MF en la raíz de `own design 3d/`; v6 en `Portacontroles_Japandi.3mf.v6.bak` (y `.png.v6.bak`).
+
+| Versión | Plato (3) | Tiempo c/u | Peso c/u | Costo c/u |
+|---|---|---|---|---|
+| v6 (perno liso) | 13 h 46 · 597.3 g | 4 h 35 | 199.1 g | $49.80 |
+| **v7 (rosca)** | **13 h 49 · 597.0 g** | **4 h 36** | **199.0 g** | **$49.78** |
+
+**Resultado real (12-08):** impresa y probada: la rosca entra a mano y aprieta bien («espectaculares»).
+
 ## Laminado (CLI Bambu Studio, P2S, Bambu PLA Basic)
 
 Perfil del Tejido v4 (Arachne 0.62, capa 0.24, rayo 10 %, aceleración exterior 10000) más:
@@ -76,5 +95,5 @@ Conclusión: el tiempo lo manda el número de hilos de pared × las capas. Ni ba
 - Imprimir la v4 (todo en negro, patas incluidas) y hacer prueba de caída.
 - Fotos de ML (v6, 11-29): `Pruebas de productos/fotos/Portacontroles_Japandi_negro_ML/` 01–06, controles de lado, Gemini Pro 2K. Las de la v5 (de frente) en `v5_de_frente/`; los borradores en `v6_borradores/`. Gemini pone los controles de frente si no se le dice «como libros en un librero, solo se ve el canto»; aun así 1 de cada 2 sale mal.
 - Publicación actualizada (11-29): 6 fotos nuevas, largo 16.4 cm, peso 200 g y descripción (huecos 3.7 × 7.2, control de lado; se quitó «y tu celular», ya no cabe). Respaldo en `~/.catalogo3d/respaldo_japandi_MLM6674992760_2026-11-29.json`. El paquete sigue en 20 × 16 × 11 / 300 g.
-- Probar el ajuste del perno de las patas (agujero +0.2).
+- ~~Imprimir la v7 y probar la rosca~~ → 12-08 impresa: «funcionó, las patitas así espectaculares». Holgura 0.3 se queda.
 - Revisar en el G-code los saltos entre piezas (pelitos).

@@ -409,8 +409,11 @@ def acomodo(pieza):
 # Arachne de hilo 0.62, que en el valle de dos hilos se pisa y sale maciza.
 # El Oleaje M lleva relleno 0 %; aquí los pisos subidos son losas de hasta
 # 20 mm, que al 0 % quedarían huecas con el techo colgando: 10 % y 4 capas.
-AJUSTES_P2S = (Path.home() / "Desktop" / "own design 3d" / "Pruebas de productos"
-               / "Portacubiertos_Oleaje_M.3mf")
+# El Oleaje M salió de «Pruebas de productos» al catálogo: se busca en los dos.
+_DISENOS = Path.home() / "Desktop" / "own design 3d"
+AJUSTES_P2S = next((r for r in (_DISENOS / "Pruebas de productos" / "Portacubiertos_Oleaje_M.3mf",
+                                _DISENOS / "Portacubiertos_Oleaje_M.3mf") if r.exists()),
+                   _DISENOS / "Portacubiertos_Oleaje_M.3mf")
 LAMINADO = {"wall_loops": "1", "wall_generator": "arachne",
             "outer_wall_line_width": "0.62", "inner_wall_line_width": "0.62",
             "filter_out_gap_fill": "0", "resolution": "0.05",
