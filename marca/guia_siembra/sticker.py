@@ -11,8 +11,8 @@ temporal, solo para imprimir 15; no es el oficial.
     python3 marca/guia_siembra/sticker.py              # usa el JSON local
     python3 marca/guia_siembra/sticker.py --wa "+57 ..."
 
-Saca el sticker suelto y una hoja carta (216 × 279 mm) con 9 por hoja y
-línea de corte punteada. La salida va a ~/Desktop/SAVIA RAIZ/presentación/.
+Saca el sticker suelto y la hoja de 140 × 215 mm dividida en 2 (un sticker
+por mitad, girado, con línea de corte punteada). La salida va a ~/Desktop/SAVIA RAIZ/presentación/.
 """
 import argparse
 import json
@@ -25,8 +25,8 @@ from armar import (CARBON, CREMA, ROSA, SALIDA, espaciado, mm, pon, renglones,
                    numero)
 
 W, H = 65 * mm, 90 * mm
-HW, HH = 215.9 * mm, 279.4 * mm      # carta
-COLS, FILAS = 3, 3
+HW, HH = 140 * mm, 215 * mm          # hoja de 2 (la misma de la guía)
+MARGEN = 3 * mm
 INSTAGRAM = "@somossaviaraiz"
 NOMBRE = "Savia_Raiz_Sticker_Siembra"
 
@@ -85,18 +85,27 @@ def sticker(c, wa):
     c.roundRect(0.15, 0.15, W - 0.3, H - 0.3, 4 * mm, stroke=1, fill=0)
 
 
-def hoja(ruta, wa):
+def hoja_x2(ruta, wa):
+    """Hoja de 140 × 215 mm dividida en 2: un sticker por mitad, girado 90°
+    (como la guía de siembra), con línea de corte punteada al centro."""
     c = canvas.Canvas(str(ruta), pagesize=(HW, HH))
-    gx, gy = (HW - COLS * W) / (COLS + 1), (HH - FILAS * H) / (FILAS + 1)
-    for f in range(FILAS):
-        for k in range(COLS):
-            c.saveState()
-            c.translate(gx + k * (W + gx), gy + f * (H + gy))
-            sticker(c, wa)
-            c.restoreState()
+    mitad = HH / 2
+    s = min((HW - 2 * MARGEN) / H, (mitad - 2 * MARGEN) / W)
+    for cy in (mitad / 2, mitad + mitad / 2):
+        c.saveState()
+        c.translate(HW / 2, cy)
+        c.rotate(90)
+        c.scale(s, s)
+        c.translate(-W / 2, -H / 2)
+        sticker(c, wa)
+        c.restoreState()
+    c.setStrokeColor(CARBON)
+    c.setLineWidth(0.4)
+    c.setDash(3, 3)
+    c.line(0, mitad, HW, mitad)
     c.showPage()
     c.save()
-    return gx / mm, gy / mm
+    return s
 
 
 if __name__ == "__main__":
@@ -111,9 +120,9 @@ if __name__ == "__main__":
     sticker(c, a.wa)
     c.showPage()
     c.save()
-    h = SALIDA / f"{NOMBRE}_x9_carta.pdf"
-    gx, gy = hoja(h, a.wa)
-    subprocess.run(["pdftoppm", "-r", "110", "-png", "-singlefile", str(h),
-                    str(SALIDA / f"{NOMBRE}_x9_vista")], check=True)
+    h = SALIDA / f"{NOMBRE}_x2_140x215.pdf"
+    esc = hoja_x2(h, a.wa)
+    subprocess.run(["pdftoppm", "-r", "150", "-png", "-singlefile", str(h),
+                    str(SALIDA / f"{NOMBRE}_x2_vista")], check=True)
     print(uno)
-    print(f"{h}  (separación {gx:.1f} × {gy:.1f} mm)")
+    print(f"{h}  (sticker al {esc:.0%}: {W * esc / mm:.1f} × {H * esc / mm:.1f} mm)")
