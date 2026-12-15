@@ -22,6 +22,6 @@ Reglas de ML en su docstring (vertical, sin precio ni envío, logo chico, 10–6
 |---|---|---|---|
 | Portacontroles Tejido v2 | `portacontroles_tejido.json` | 12-14 en revisión | 12-14 |
 | Portacepillos Trenzado v2 | `portacepillos_trenzado.json` | 12-14 en revisión | 12-14 |
-| Bandeja recibidor con florero | `bandeja_florero.json` | pendiente | 12-14 |
+| Bandeja recibidor con florero | `bandeja_florero.json` | 12-14 en revisión | 12-14 |
 
 Tomas y salidas viven fuera del repo: `~/Desktop/own design 3d/Pruebas de productos/reels/`.
