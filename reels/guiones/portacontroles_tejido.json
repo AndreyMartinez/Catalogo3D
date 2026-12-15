@@ -1,0 +1,14 @@
+{
+  "salida": "~/Desktop/own design 3d/Pruebas de productos/reels/Portacontroles_Tejido_v2.mp4",
+  "tomas": [
+    {"video": "~/Desktop/own design 3d/Pruebas de productos/reels/tomas/tejido_toma_v2.mp4"}
+  ],
+  "textos": [
+    {"t0": 0.1, "t1": 2.6, "texto": "¿Otra vez perdiste\nel *control*?", "y": 0.22, "tam": 80},
+    {"t0": 2.9, "t1": 5.2, "texto": "Celular y *2 controles*\nen su lugar", "y": 0.22, "tam": 72},
+    {"t0": 5.5, "t1": 7.6, "texto": "Textura *tejida*\nque combina con todo", "y": 0.22, "tam": 72},
+    {"t0": 7.9, "t1": 9.2, "texto": "Con *regalo sorpresa*", "y": 0.22},
+    {"t0": 9.4, "t1": 11.0, "texto": "Pídelo hoy", "y": 0.255, "tam": 70, "boton": true}
+  ],
+  "sello": {"t0": 9.3, "t1": 11.0, "guino": [10.0, 10.6], "lado": 230, "x": 165, "y": 262}
+}
