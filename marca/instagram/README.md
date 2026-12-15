@@ -184,3 +184,15 @@ En el texto de cada publicación: «Tócalo en el link de nuestro perfil 👆»,
 - Al escribir el texto desde la web, terminarlo con un espacio: si queda abierta la
   sugerencia de hashtags, el siguiente clic la elige y cambia el último hashtag.
 - Cuando haya foto real de una pieza impresa, sustituir la de Gemini.
+
+## Publicaciones 2026-12-14
+
+| Tipo | Pieza | Nota |
+|---|---|---|
+| Reel | Portacontroles Tejido v2 | etiqueta IA · link Shopify `portacontroles-tejido` |
+| Reel | Portacepillos Trenzado v2 | etiqueta IA · link Shopify `portacepillos-trenzado-doble` |
+| Carrusel | «Lo bueno crece despacio» (5) | vida tranquila, no producto · `pausas.py` · sticker brote + Arepo |
+| Reel | Bandeja recibidor con florero | etiqueta IA · sin producto en Shopify: «liga en el perfil» |
+
+Línea nueva de contenido: publicaciones de vida tranquila con los iconos de línea (stickers)
+para alternar con producto, ligadas al eslogan, no a una pieza.

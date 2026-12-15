@@ -158,3 +158,13 @@ laminado D sin el G-code (`slice_info` 552.43 g, 10 h 43).
 - Imprimir: revisar que las cuentas se lean como en la foto y que el celular y los
   controles entren.
 - Pedir medidas reales de controles gruesos y del celular (ver memoria portacontroles-mas-grande).
+
+## 2026-12-14 — qué cabe de verdad (v3) y reel
+Huecos 46 / 46.6 / 46.6 × 85.2 (hondo 110 / 64 / 48): caben **1 celular con funda** (≈78 × 12)
+de canto en el alto y **1 control por hueco** (≈50 × 25). Dos controles normales en un hueco no
+entran (2 × 25 = 50 > 46.6); solo dos delgados (< 23 mm). Los textos y videos dicen
+«celular y 2 controles», no más.
+- Reel v1 (3 controles + celular + llaves) descartado por exagerar la capacidad.
+- Reel **v2**: render v3 en negro → foto Flow con el contenido real → Animar 11 s. Guion
+  `reels/guiones/portacontroles_tejido.json`. Ojo: entre 3–5 s y ~9 s los divisores se deforman un poco.
+- Las fotos de MLM3713176381 siguen siendo renders de la v1 (128 × 75 × 105): pendiente actualizar.

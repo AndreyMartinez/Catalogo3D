@@ -40,3 +40,17 @@ Costo = g × 167 $/kg + paquetería $16.38. Un juego por plato (sobra plato para
 - Imprimir el primer juego antes de que entre la primera venta; confirmar que la boca de
   48 mm aguanta 2 cepillos + pasta y que no se voltea con cepillos eléctricos.
 - Platos con 2 juegos (cabe en 256 mm) para bajar tiempo por juego: sin probar.
+
+## 2026-12-07 — tamaño actual del archivo (sin registro previo)
+El `.3mf`/`.stl` del 12-07 ya no es la v1: parámetros embebidos (`Catalogo3D:parametros`)
+`radio_panza` 38.6 → vasos **77 × 97.7 mm**, boca Ø56, 14 costillas a 35°, `cerrado` 1
+(piel continua: ranuras de 2.2 mm cerradas, el vaso NO es calado). Bandeja 165.6 de largo,
+**62.1 atrás / 31 al frente**, cintura 14 entre vasos. Juego ~166 × 86 × 98.
+
+## 2026-12-14 — reel y hallazgo de fotos
+- Las fotos de MLM3700062373 muestran vasos calados y bandeja baja pareja: **no coinciden con la
+  pieza**. Pendiente rehacerlas desde el render (riesgo de reclamo y de rechazo del clip).
+- Reel v1 (toma de Flow desde la foto de ML) descartado por el usuario: «no se parece».
+- Reel **v2**: render armado en negro (`nucleo.render`, vista 20°/24°) → foto realista en Flow
+  (Nano Banana, 9:16) → Animar 11 s (Omni 1.2 Flash, 720p, 36 puntos). Guion
+  `reels/guiones/portacepillos_trenzado.json`. Subido a Clips (en revisión) e Instagram.
