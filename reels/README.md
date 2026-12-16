@@ -25,7 +25,7 @@ Reglas de ML en su docstring (vertical, sin precio ni envío, logo chico, 10–6
 | Bandeja recibidor con florero | `bandeja_florero.json` | 12-14 en revisión | 12-14 |
 | Regla del 3 (floreros + gato, educativo) | `regla_del_3.json` | — (solo Instagram) | programado 12-21 20:00 |
 | Portacontroles aros «Regalos Sorpresa» v3 | `portacontroles_aros.json` | 12-16 en revisión (borrar #Kb6kI3 al publicarse) | — |
-| Torre de tocador dos alturas v1 | `torre_tocador.json` | ⚠️ falta subir | — |
+| Torre de tocador dos alturas v1 | `torre_tocador.json` | 12-16 en revisión | — |
 
 **Aros (MLM5325516982):** `portacontroles02.3mf` no es la pieza que se vende (tapa y base planas más
 anchas); fotos y toma salen de la foto real de ML: 8 aros redondos iguales, sin borde arriba.
