@@ -48,11 +48,27 @@ def listar_publicaciones(seller_id):
 
 
 def detalle_publicaciones(ids):
-    """Multiget de 20 en 20."""
+    """Multiget de 20 en 20. Desde 12-2026 ML responde a veces el lote con
+    403 «ResourceDeprecated» (con los mismos ids unas veces pasa y otras no);
+    ese lote se pide entonces publicación por publicación, que sí responde.
+    Una publicación que tampoco así se puede leer se salta, igual que las
+    que el multiget devolvía con code distinto de 200."""
     salida = {}
     for i in range(0, len(ids), 20):
         trozo = ids[i:i + 20]
-        r = ml_api.pedir("/items", {"ids": ",".join(trozo)})
+        try:
+            r = ml_api.pedir("/items", {"ids": ",".join(trozo)})
+        except ml_api.ErrorML:
+            r = None
+        if r is None:
+            for item_id in trozo:
+                try:
+                    it = ml_api.pedir(f"/items/{item_id}")
+                except ml_api.ErrorML:
+                    continue
+                salida[it.get("id") or item_id] = it
+                time.sleep(0.1)
+            continue
         for entrada in r:
             if entrada.get("code") != 200:
                 continue
