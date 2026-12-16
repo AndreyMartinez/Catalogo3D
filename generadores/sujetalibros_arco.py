@@ -15,7 +15,7 @@ Coordenadas de uso: X hacia los libros, Z arriba, -Y es el frente.
 La cara de los libros de la placa está en x = 0.
 
     python3 sujetalibros_arco.py --salida /ruta            # STL de una pieza + render con libros
-    python3 sujetalibros_arco.py --salida /ruta --3mf      # además el 3MF del par acostado
+    python3 sujetalibros_arco.py --3mf      # 3MF del par acostado en «own design 3d/Pruebas de productos»
 """
 
 import argparse
@@ -29,7 +29,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nucleo import exportar, malla as M, render       # noqa: E402
 import estante_tazas                                  # noqa: E402
 
-LAMINADO = dict(estante_tazas.LAMINADO)
+# Perfil de la casa: P2S 0.4, 0.20 Standard, Bambu PLA Basic, 2 paredes, 10 %.
+AJUSTES = Path.home() / "Desktop" / "own design 3d" / "Portacontroles_Japandi.3mf"
+SALIDA = Path.home() / "Desktop" / "own design 3d" / "Pruebas de productos"
+LAMINADO = dict(estante_tazas.LAMINADO, seam_position="back")
 
 P = dict(
     alto=140.0,         # de la base a lo alto del arco y de la placa
@@ -236,7 +239,7 @@ def escena(p, izq, der):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--salida", default=".")
+    ap.add_argument("--salida", default=str(SALIDA))
     ap.add_argument("--nombre", default="SujetalibrosArco")
     ap.add_argument("--3mf", dest="tres_mf", action="store_true")
     for k, v in P.items():
@@ -273,6 +276,9 @@ def main():
         exportar.guardar_3mf([("izquierda", a, dx, dy), ("derecha", b, dx, dy)], ruta, args.nombre,
                              miniatura=png, parametros=p,
                              notas="Sujetalibros Arco facetado: par en espejo, acostado sobre la espalda")
+        if not AJUSTES.exists():
+            sys.exit("falta el perfil de la casa: %s" % AJUSTES)
+        estante_tazas.AJUSTES = AJUSTES
         estante_tazas.aplicar_perfil(ruta, LAMINADO)
         print("  placa   %.0f × %.0f mm con el par" % (ax1 - ax0, ay1 - ay0))
         print(ruta)
