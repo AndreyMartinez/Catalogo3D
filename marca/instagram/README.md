@@ -196,3 +196,14 @@ En el texto de cada publicación: «Tócalo en el link de nuestro perfil 👆»,
 
 Línea nueva de contenido: publicaciones de vida tranquila con los iconos de línea (stickers)
 para alternar con producto, ligadas al eslogan, no a una pieza.
+
+## Programadas 2026-12-21
+
+| Tipo | Pieza | Nota |
+|---|---|---|
+| Reel | «La regla del 3» (floreros + Gato Japandi) | educativo · `reels/guiones/regla_del_3.json` · programado lunes 21 dic 20:00 en Meta Business Suite · audio «Chill lofi» · etiqueta IA: activar al salir desde la app |
+
+Programar: Instagram web solo publica en el momento. Se programa en **Meta Business Suite**,
+portafolio «Savia Raíz · Hogar y orden» (perfil @somossaviaraiz). Business Suite deja elegir
+audio de la biblioteca y portada, pero no tiene el interruptor de la etiqueta de IA: se
+activa editando el reel desde la app cuando ya salió.
