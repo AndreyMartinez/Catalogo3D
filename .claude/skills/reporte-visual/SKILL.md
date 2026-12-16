@@ -62,6 +62,7 @@ opcionales `titulo` y `sub`.
 | `tabla` | El detalle, plegado por defecto | `columnas`, `filas` (celdas sueltas o `{"v", "num", "estado"}`), `plegada` |
 | `lado_a_lado` | Dos o tres bloques en una fila | `bloques` |
 | `nota` | Una línea gris suelta | `texto` |
+| `fichas` | Propuestas con sus imágenes (conceptos de `producto-nuevo`) — una tarjeta por propuesta | `items`: `nombre`, `categoria`, `estado`, `palabra`, `puntaje`, `imagenes` (rutas), `lineas` (pares `[etiqueta, texto]`) |
 
 Ejemplo mínimo (cifras inventadas):
 

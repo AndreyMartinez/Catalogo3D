@@ -56,7 +56,9 @@ BASE_CONCEPTO = (
     "{uso}Studio photo on a light seamless background, soft daylight, gentle "
     "contact shadow, three-quarter view from about 30 degrees above, the object "
     "centered and filling most of the frame. No text, no logos, no brand names, "
-    "no characters or mascots, no watermark, no packaging."
+    "no characters or mascots, no watermark, no packaging. Any prop (toothpaste, "
+    "controllers, books, bottles) must be plain and unbranded, with no readable "
+    "lettering."
 )
 
 PIDE_TENDENCIAS = """Eres analista de mercado para Savia Raíz, un taller mexicano que

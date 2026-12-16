@@ -14,7 +14,9 @@ El JSON lleva un título y una lista de bloques; cada bloque tiene «tipo».
 Los tipos y sus campos están en ../SKILL.md (sección «Bloques»).
 """
 
+import base64
 import html
+import mimetypes
 import json
 import re
 import shutil
@@ -350,11 +352,40 @@ def b_lado_a_lado(b):
             + "</div>")
 
 
+def imagen(ruta):
+    """La imagen va dentro del HTML (data URI) para que el PDF no dependa de
+    rutas; si no existe, un recuadro que lo dice."""
+    r = Path(ruta).expanduser()
+    if not r.exists():
+        return f'<div class="sinimg">sin imagen<br><small>{e(r.name)}</small></div>'
+    tipo = mimetypes.guess_type(str(r))[0] or "image/png"
+    datos = base64.b64encode(r.read_bytes()).decode()
+    return f'<img src="data:{tipo};base64,{datos}" alt="{e(r.stem)}">'
+
+
+def b_fichas(b):
+    """Una tarjeta por propuesta: sus imágenes (conceptos, renders) arriba y
+    las líneas de la ficha abajo. Para propuestas de producto-nuevo."""
+    tarjetas = []
+    for f in b["items"]:
+        imgs = "".join(imagen(x) for x in f.get("imagenes", []))
+        lineas = "".join(f'<tr><th>{e(k)}</th><td>{e(v)}</td></tr>'
+                         for k, v in f.get("lineas", []))
+        punt = f'<span class="punt">{e(f["puntaje"])}</span>' if f.get("puntaje") else ""
+        tarjetas.append(
+            f'<article class="ficha"><header><h3>{e(f["nombre"])}</h3>'
+            f'<small>{e(f.get("categoria", ""))}</small>{punt}'
+            f'{chip(f.get("estado", "neutro"), f.get("palabra"))}</header>'
+            f'<div class="imgs">{imgs}</div><table>{lineas}</table></article>')
+    return f'<section>{cabeza(b)}{"".join(tarjetas)}</section>'
+
+
 BLOQUES = {
     "mensaje": b_mensaje, "kpis": b_kpis, "barras": b_barras,
     "columnas": b_columnas, "cascada": b_cascada, "consumo": b_consumo,
     "tabla": b_tabla, "acciones": b_acciones, "nota": b_nota,
     "lado_a_lado": b_lado_a_lado, "reparto": b_reparto, "meta": b_meta,
+    "fichas": b_fichas,
 }
 
 CSS = """
@@ -453,7 +484,20 @@ td .chip{margin-left:6px}
 .lado section{margin:0}
 @media (max-width:620px){.barras .fila{grid-template-columns:1fr 84px}
  .barras .pista{grid-column:1/-1;grid-row:2}}
+.ficha{border-top:1px solid var(--grid);padding:14px 0 6px}
+.ficha:first-of-type{border-top:0}
+.ficha header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ficha h3{margin:0;font-size:17px;color:var(--t1)}
+.ficha header small{color:var(--t3)}
+.ficha .punt{margin-left:auto;font-weight:700;color:var(--t1)}
+.ficha .imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:8px}
+.ficha img{width:100%;border-radius:8px;display:block}
+.ficha .sinimg{aspect-ratio:1;display:grid;place-items:center;background:var(--pista);border-radius:8px;color:var(--t3);text-align:center}
+.ficha table{width:100%;border-collapse:collapse;font-size:13px}
+.ficha th{width:118px;text-align:left;vertical-align:top;color:var(--t3);font-weight:600;padding:3px 8px 3px 0}
+.ficha td{color:var(--t2);padding:3px 0}
 @media print{@page{size:letter;margin:12mm}
+ .ficha{break-inside:avoid}.ficha .imgs{grid-template-columns:1fr 1fr}.ficha img{max-height:84mm;object-fit:contain}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .r{background:#fff;padding:0;min-height:0}section{border-color:#ddd}
  .fila,.rep,.kpi,.acciones li,tr,.cols,.mensaje{break-inside:avoid}h2,.sub,.ley{break-after:avoid}
