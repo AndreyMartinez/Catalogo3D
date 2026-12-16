@@ -156,5 +156,51 @@ class Canceladas(unittest.TestCase):
         self.assertEqual(v["MLM1"]["por_dia"], antes["MLM1"]["por_dia"])
 
 
+class DetalleConMultigetRetirado(unittest.TestCase):
+    """ML responde a veces el multiget con 403 «ResourceDeprecated»:
+    ese lote se pide publicación por publicación."""
+
+    def setUp(self):
+        self.llamadas = []
+        self.sleep = traer_datos.time.sleep
+        traer_datos.time.sleep = lambda s: None
+
+    def tearDown(self):
+        ml_api.pedir = _sin_red
+        traer_datos.time.sleep = self.sleep
+
+    def api(self, multiget_falla, rotas=()):
+        def pedir(ruta, params=None, reintento=True):
+            self.llamadas.append(ruta)
+            if ruta == "/items":
+                if multiget_falla:
+                    raise ml_api.ErrorML("GET /items -> 403: ResourceDeprecated")
+                return [{"code": 200, "body": {"id": i}}
+                        for i in params["ids"].split(",")]
+            item_id = ruta.rsplit("/", 1)[1]
+            if item_id in rotas:
+                raise ml_api.ErrorML(f"GET {ruta} -> 404")
+            return {"id": item_id, "title": "t"}
+        ml_api.pedir = pedir
+
+    def test_multiget_que_responde_se_usa(self):
+        self.api(multiget_falla=False)
+        d = traer_datos.detalle_publicaciones(["MLM1", "MLM2"])
+        self.assertEqual(set(d), {"MLM1", "MLM2"})
+        self.assertEqual(self.llamadas, ["/items"])
+
+    def test_403_pide_uno_por_uno(self):
+        self.api(multiget_falla=True)
+        ids = [f"MLM{n}" for n in range(25)]
+        d = traer_datos.detalle_publicaciones(ids)
+        self.assertEqual(set(d), set(ids))
+        self.assertEqual(self.llamadas.count("/items"), 2)   # dos lotes
+
+    def test_publicacion_ilegible_se_salta(self):
+        self.api(multiget_falla=True, rotas={"MLM2"})
+        d = traer_datos.detalle_publicaciones(["MLM1", "MLM2", "MLM3"])
+        self.assertEqual(set(d), {"MLM1", "MLM3"})
+
+
 if __name__ == "__main__":
     unittest.main()
