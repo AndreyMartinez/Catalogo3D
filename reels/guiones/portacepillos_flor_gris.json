@@ -1,0 +1,64 @@
+{
+  "salida": "~/Desktop/own design 3d/Pruebas de productos/reels/Portacepillos_Flor_Gris_v4.mp4",
+  "tomas": [
+    {
+      "video": "~/Desktop/own design 3d/Pruebas de productos/reels/tomas/flor_continua_y_gris_v1.mp4"
+    }
+  ],
+  "textos": [
+    {
+      "t0": 0.2,
+      "t1": 2.8,
+      "texto": "¿Cepillos tirados\nen el *lavabo*?",
+      "y": 0.18,
+      "tam": 80
+    },
+    {
+      "t0": 4.6,
+      "t1": 7.0,
+      "texto": "*Dos vasos* para\ncepillos y pasta",
+      "y": 0.18,
+      "tam": 76
+    },
+    {
+      "t0": 7.2,
+      "t1": 9.1,
+      "texto": "Diseño *flor*",
+      "y": 0.18,
+      "tam": 84
+    },
+    {
+      "t0": 9.6,
+      "t1": 13.0,
+      "texto": "Negro",
+      "y": 0.18,
+      "tam": 96
+    },
+    {
+      "t0": 15.7,
+      "t1": 17.3,
+      "texto": "Gris",
+      "y": 0.18,
+      "tam": 96
+    },
+    {
+      "t0": 17.5,
+      "t1": 19.3,
+      "texto": "Pídelo hoy",
+      "y": 0.255,
+      "tam": 70,
+      "boton": true
+    }
+  ],
+  "sello": {
+    "t0": 17.4,
+    "t1": 19.3,
+    "guino": [
+      18.1,
+      18.7
+    ],
+    "lado": 230,
+    "x": 165,
+    "y": 262
+  }
+}
