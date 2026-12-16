@@ -52,6 +52,8 @@ PARED_TUBO = 2.2
 PARED_TAZA = 2.0
 ESCONDIDA = (0.6, 0.9) # pared de la tacita dentro del tubo: (hundida, grosor)
 PISO = 2.0
+DRENAJE = 5.0          # orificios del piso del tubo (diámetro)
+DRENAJE_ANILLO = (6, 15.0)  # uno al centro y n en un anillo de ese radio
 PASO = 3.6             # estría
 ALTURA_ESTRIA = 0.45   # amplitud (cresta a valle = 0.9 mm)
 LISO_BOCA = 5.0        # banda lisa bajo la boca
@@ -138,9 +140,12 @@ class Torre:
             out.append(2 * math.pi * (j + f) / nd)
         return out, pts, largo
 
-    def cascaron(self, campo, o, angulos, labios, paredes, amp_col, n_ext=64, n_int=44, n_arco=8):
+    def cascaron(self, campo, o, angulos, labios, paredes, amp_col, n_ext=64, n_int=44, n_arco=8,
+                 huecos=None):
         """Pared con piso: columnas en `angulos` desde `o`, cada una con su
-        labio, su grosor y su factor de estría. Devuelve una malla cerrada."""
+        labio, su grosor y su factor de estría. Devuelve una malla cerrada.
+        Con `huecos` (polígonos), el piso es una placa perforada aparte que
+        entra en la pared; la pared baja entonces hasta z = 0 por los dos lados."""
         m = M.Malla()
         cols = []
         for j, (t, L, w, ac) in enumerate(zip(angulos, labios, paredes, amp_col)):
@@ -161,15 +166,31 @@ class Torre:
                 f = math.pi * i / n_arco
                 col.append((mx + rho * math.cos(f) * ux, my + rho * math.cos(f) * uy,
                             tope + rho * math.sin(f)))
-            for z in cos_filas(n_int, tope, PISO):                     # cara de adentro
+            for z in cos_filas(n_int, tope, PISO if huecos is None else 0.0):  # cara de adentro
                 x, y = self.rayo(campo, o, t, z, nivel=-w)
                 col.append((x, y, z))
             cols.append([m.punto(*q) for q in col])
         n = len(cols)
+        cierre = 0 if huecos is None else 1      # sin piso, la columna se cierra abajo
         for j in range(n):
             a, b = cols[j], cols[(j + 1) % n]
-            for k in range(len(a) - 1):
-                m.quad(a[k], b[k], b[k + 1], a[k + 1])
+            for k in range(len(a) - 1 + cierre):
+                k1 = (k + 1) % len(a)
+                m.quad(a[k], b[k], b[k1], a[k1])
+        if huecos is not None:
+            if m.volumen() < 0:
+                m.t = [(p, r, q) for p, q, r in m.t]
+            z = PISO / 2
+            borde = []
+            for j in range(0, n, SUB):
+                t, w = angulos[j], paredes[j]
+                xo, yo = self.rayo(campo, o, t, z)
+                xi, yi = self.rayo(campo, o, t, z, nivel=-w)
+                borde.append(((xo + xi) / 2, (yo + yi) / 2))
+            placa = M.placa(M.orientar(borde), huecos, 0.0, PISO)
+            if placa is None:
+                sys.exit("no se pudo perforar el piso")
+            return m.unir(placa)
         abajo = m.punto(o[0], o[1], 0.0)
         piso = m.punto(o[0], o[1], PISO)
         for j in range(n):
@@ -181,12 +202,21 @@ class Torre:
         return m
 
     # --- piezas --------------------------------------------------------------
+    def drenaje(self):
+        if DRENAJE <= 0:
+            return None
+        n, r = DRENAJE_ANILLO
+        centros = [self.c1] + [(self.c1[0] + r * math.cos(2 * math.pi * (i + 0.5) / n),
+                                self.c1[1] + r * math.sin(2 * math.pi * (i + 0.5) / n))
+                               for i in range(n)]
+        return [M.circulo_puntos(x, y, DRENAJE / 2, 12) for x, y in centros]
+
     def tubo(self):
         n = round(2 * math.pi * self.rt / PASO)
         ang = [2 * math.pi * k / (n * SUB) for k in range(n * SUB)]
         cols = len(ang)
         return self.cascaron(self.campo_tubo, self.c1, ang, [self.alto] * cols,
-                             [PARED_TUBO] * cols, [1.0] * cols)
+                             [PARED_TUBO] * cols, [1.0] * cols, huecos=self.drenaje())
 
     def labio_taza(self, s):
         """Alto del borde de la tacita a `s` mm (sobre la pared) del punto
@@ -223,7 +253,7 @@ class Torre:
             paredes.append(ESCONDIDA[1] + (PARED_TAZA - ESCONDIDA[1]) * vis)
             amps.append(vis)
         self.largo_taza = largo
-        return self.cascaron(self.campo_taza, o, ang, labios, paredes, amps)
+        return self.cascaron(self.campo_taza, o, ang, labios, paredes, amps, huecos=self.drenaje())
 
     def armar(self):
         return M.Malla().unir(self.tubo()).unir(self.taza())
