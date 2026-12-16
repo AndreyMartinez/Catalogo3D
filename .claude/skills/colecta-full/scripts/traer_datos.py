@@ -48,11 +48,20 @@ def listar_publicaciones(seller_id):
 
 
 def detalle_publicaciones(ids):
-    """Multiget de 20 en 20."""
+    """Multiget de 20 en 20. ML retiró el multiget para algunas apps
+    (403 ResourceDeprecated, dic 2026): si pasa, se piden de una en una."""
     salida = {}
     for i in range(0, len(ids), 20):
         trozo = ids[i:i + 20]
-        r = ml_api.pedir("/items", {"ids": ",".join(trozo)})
+        try:
+            r = ml_api.pedir("/items", {"ids": ",".join(trozo)})
+        except ml_api.ErrorML as e:
+            if "ResourceDeprecated" not in str(e):
+                raise
+            r = []
+            for iid in trozo:
+                r.append({"code": 200, "body": ml_api.pedir(f"/items/{iid}")})
+                time.sleep(0.1)
         for entrada in r:
             if entrada.get("code") != 200:
                 continue

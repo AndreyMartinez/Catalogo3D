@@ -2,6 +2,7 @@
 """Tablero de productos nuevos: de la idea al veredicto.
 
     tablero.py ver [slug]
+    tablero.py propio [--json] [--forzar]
     tablero.py nuevo <slug> --nombre N --categoria C [--origen archivo.md]
     tablero.py fase <slug> <fase> [--nota T] [--gramos G] [--horas H]
     tablero.py publicar <slug> <MLM...> [--precio P]
@@ -21,7 +22,8 @@ from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
 CONFIG = json.loads((SKILL / "config.json").read_text(encoding="utf-8"))
-ML_DATOS = Path.home() / ".catalogo3d" / "ml_datos.json"
+# ML_DATOS se puede apuntar a un archivo de prueba; por omisión, el de colecta-full.
+ML_DATOS = Path(os.environ.get("ML_DATOS", Path.home() / ".catalogo3d" / "ml_datos.json"))
 
 FASES = ["investigado", "propuesto", "diseno", "impreso", "publicado", "cerrado"]
 VEREDICTOS = ["escalar", "potenciar", "iterar", "retirar"]
@@ -214,6 +216,95 @@ def cmd_ver(a):
                 print(f"             {h['fecha']} {h['evento']}: {h.get('nota', '')}")
 
 
+def tendencias_propias(ml, bases):
+    """Por publicación: unidades de los últimos 28 días contra los 28
+    anteriores y su lugar frente a la mediana de su categoría.
+
+    Entran todas las publicaciones activas, también las que no vendieron:
+    una que se queda en cero es justo la que hay que ver."""
+    generado = _fecha(ml["generado"])
+    corte = date.fromordinal(generado.toordinal() - 28).isoformat()
+    antes = date.fromordinal(generado.toordinal() - 56).isoformat()
+    titulos = {k: p.get("titulo") for k, p in ml.get("publicaciones", {}).items()
+               if p.get("estado", "active") == "active"}
+    ids = set(titulos) | set(ml.get("ventas", {}))
+    filas = []
+    for iid in ids:
+        v = ml.get("ventas", {}).get(iid, {})
+        por_dia = v.get("por_dia", {})
+        u28 = sum(n for d, n in por_dia.items() if d > corte)
+        u_prev = sum(n for d, n in por_dia.items() if antes < d <= corte)
+        if iid not in titulos and not (u28 or u_prev):
+            continue  # pausada o cerrada y sin ventas recientes: no aporta
+        cat = categoria_de(titulos.get(iid) or v.get("titulo"))
+        ritmo = u28 / 4
+        base = bases.get(cat, (None, 0))[0]
+        tend = (u28 - u_prev) / u_prev if u_prev else None
+        frac = ritmo / base if base else None
+        if frac is not None and frac >= CONFIG["umbral_escalar"] and \
+                (tend is None or tend >= -CONFIG["caida_max_escalar"]):
+            etiqueta = "escalar"
+        elif (tend is not None and tend <= -CONFIG["tendencia_cae"]) or \
+                (frac is not None and frac < CONFIG["umbral_potenciar"]):
+            etiqueta = "se queda"
+        else:
+            etiqueta = "estable"
+        pub = ml.get("publicaciones", {}).get(iid, {})
+        filas.append({
+            "id": iid, "titulo": titulos.get(iid) or v.get("titulo") or "",
+            "categoria": cat, "u28": u28, "u_prev": u_prev,
+            "tendencia": None if tend is None else round(tend, 2),
+            "ritmo": round(ritmo, 2), "mediana_cat": round(base, 2) if base else None,
+            "full": pub.get("logistic_type") == "fulfillment",
+            # Sin stock, una caída es de inventario, no de demanda.
+            "sin_stock": pub.get("disponible_publicado") == 0,
+            "activa": iid in titulos, "etiqueta": etiqueta})
+    orden = {"escalar": 0, "estable": 1, "se queda": 2}
+    filas.sort(key=lambda f: (orden[f["etiqueta"]], -f["u28"]))
+    return filas
+
+
+def cmd_propio(a):
+    ml = ventas_ml()
+    if not ml:
+        sys.exit("Sin ml_datos.json — corre colecta-full/scripts/traer_datos.py --dias 125")
+    edad = (date.today() - _fecha(ml["generado"])).days
+    if edad > CONFIG["dias_datos_viejos"] and not a.forzar:
+        sys.exit(f"Los datos tienen {edad} días (máximo {CONFIG['dias_datos_viejos']}). "
+                 "Refresca primero:\n  python3 .claude/skills/colecta-full/scripts/"
+                 "traer_datos.py --dias 125\n(o --forzar para verlos así)")
+    bases = lineas_base(ml)
+    filas = tendencias_propias(ml, bases)
+    print(f"Ventas ML al {_fecha(ml['generado'])} · últimos 28 días contra los 28 anteriores\n")
+    print(f"{'etiqueta':9s} {'u28':>4s} {'antes':>5s} {'tend':>6s} {'u/sem':>5s} "
+          f"{'mediana':>7s}  {'categoría':15s} publicación")
+    for f in filas:
+        tend = "nueva" if f["tendencia"] is None and f["u28"] else (
+            "—" if f["tendencia"] is None else f"{f['tendencia'] * 100:+.0f}%")
+        med = f"{f['mediana_cat']:.2f}" if f["mediana_cat"] else "—"
+        full = (" [Full]" if f["full"] else "") + (" ⚠️ sin stock" if f["sin_stock"] else "")
+        print(f"{f['etiqueta']:9s} {f['u28']:4d} {f['u_prev']:5d} {tend:>6s} "
+              f"{f['ritmo']:5.2f} {med:>7s}  {f['categoria']:15s} "
+              f"{f['id']} {f['titulo'][:48]}{full}")
+    if any(f["sin_stock"] and f["etiqueta"] == "se queda" for f in filas):
+        print("\n⚠️ sin stock: esa caída es de inventario, no de demanda (ver colecta-full).")
+    print("\nPor categoría (u en 28 días · mediana u/semana por publicación):")
+    por_cat = {}
+    for f in filas:
+        por_cat.setdefault(f["categoria"], [0, 0])
+        por_cat[f["categoria"]][0] += f["u28"]
+        por_cat[f["categoria"]][1] += f["u_prev"]
+    for c, (u, up) in sorted(por_cat.items(), key=lambda x: -x[1][0]):
+        m = bases.get(c, (0, 0))[0]
+        print(f"  {c:16s} {u:4d} u (antes {up:3d}) · mediana {m:.2f}")
+    if a.json:
+        DATOS.mkdir(parents=True, exist_ok=True)
+        ruta = DATOS / f"propio-{_fecha(ml['generado'])}.json"
+        ruta.write_text(json.dumps({"generado": ml["generado"], "filas": filas},
+                                   ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"\nTabla en {ruta} (local, fuera del commit)")
+
+
 def cmd_nuevo(a):
     t = cargar()
     if a.slug in t["productos"]:
@@ -300,6 +391,11 @@ def main():
     s = sub.add_parser("ver")
     s.add_argument("slug", nargs="?")
     s.set_defaults(fn=cmd_ver)
+
+    s = sub.add_parser("propio", help="qué vende cada publicación y hacia dónde va")
+    s.add_argument("--json", action="store_true", help="guarda la tabla en .claude/productos/")
+    s.add_argument("--forzar", action="store_true", help="usa datos viejos sin refrescar")
+    s.set_defaults(fn=cmd_propio)
 
     s = sub.add_parser("nuevo")
     s.add_argument("slug")

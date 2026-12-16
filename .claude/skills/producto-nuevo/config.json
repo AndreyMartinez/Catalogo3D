@@ -11,6 +11,8 @@
   "umbral_potenciar": 0.3,
   "ventas_minimas_para_confiar": 8,
   "dias_datos_viejos": 7,
+  "tendencia_cae": 0.3,
+  "caida_max_escalar": 0.2,
   "categorias": {
     "portacontroles": [
       "control remoto",
@@ -50,6 +52,8 @@
     "ventas_minimas_para_confiar": "con menos ventas el reporte avisa que es ruido",
     "categorias": "palabras del título de ML que asignan cada publicación a una categoría (la primera que coincida)",
     "precio_kg": "filamento MXN/kg — igual que .catalogo3d_costos.json (estudio de mercado §3)",
-    "paqueteria": "costo fijo por venta: caja, semillas, etiquetas, maceta regalo"
+    "paqueteria": "costo fijo por venta: caja, semillas, etiquetas, maceta regalo",
+    "tendencia_cae": "tablero.py propio: si las ventas de 28 días caen esta fracción o más contra los 28 anteriores, la publicación «se queda»",
+    "caida_max_escalar": "tablero.py propio: para «escalar» debe vender ≥ la mediana y no caer más que esto"
   }
 }
