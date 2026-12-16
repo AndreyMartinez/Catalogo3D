@@ -64,6 +64,22 @@ PR #34 (`publicar-amazon`), que sigue siendo para publicar.
   - Consola de anuncios («Amazon Ads Agent»): crear en `/cb?entityId=…`,
     no dibuja nada con el panel del navegador oculto, la tabla pide
     ~1400 px, a veces 429 al cargar el creador (recargar).
+    Medido el 2026-12-16: con el panel oculto la tabla sí sale con viewport
+    de 1500 px y leyendo `document.body.innerText` (columnas a la derecha:
+    hacer scroll horizontal por JS). El creador `/cb/sp` y la configuración
+    de campaña se llenan por refs de `find`/`read_page`; los calendarios
+    abren seis meses adelante y se retroceden con «previous month»; en
+    Configuración el cambio de fecha se aplica con «Aplicar» y el de
+    presupuesto con «Guardar».
+  - Saldo de la promoción de vendedor nuevo: Facturación → Promociones →
+    «Progreso de la oferta» (lo gastado) y «Recompensas» (el crédito ya
+    otorgado). Ganar el crédito no es tenerlo: aparece tras el cierre de
+    la oferta.
+  - El nombre de una campaña no prueba qué anuncia: abrir el grupo de
+    anuncios (`/cm/sp/campaigns/<id>/ad-groups/<id>/ads`) y leer los SKU.
+  - Un SKU creado fuera de `publicar-amazon` no queda en `publicadas.json`
+    ni en el catálogo multicanal: antes de decir que algo no está en
+    Amazon, buscarlo por SKU/ASIN en la API o en el creador de campañas.
 - **Cómo hacen los otros skills**: scripts `argparse` con pruebas `unittest`
   en `scripts/prueba_*.py`; costo de pieza desde
   `own design 3d/.catalogo3d_costos.json` y pesos desde
