@@ -1,0 +1,15 @@
+{
+  "salida": "~/Desktop/own design 3d/Pruebas de productos/reels/Torre_Tocador_v1.mp4",
+  "tomas": [
+    {"video": "~/Desktop/own design 3d/Pruebas de productos/reels/tomas/torre_ordenar_v1.mp4"},
+    {"video": "~/Desktop/own design 3d/Pruebas de productos/reels/tomas/torre_negro_a_gris_v1.mp4"}
+  ],
+  "textos": [
+    {"t0": 0.2, "t1": 2.6, "texto": "¿Cepillos y algodón\npor todo el *lavabo*?", "y": 0.18, "tam": 78},
+    {"t0": 7.4, "t1": 9.8, "texto": "Cepillos y algodón\nen *una sola pieza*", "y": 0.18, "tam": 76},
+    {"t0": 10.1, "t1": 11.3, "texto": "Negro", "y": 0.18, "tam": 96},
+    {"t0": 13.9, "t1": 15.7, "texto": "Gris", "y": 0.18, "tam": 96},
+    {"t0": 16.0, "t1": 17.9, "texto": "Pídelo hoy", "y": 0.255, "tam": 70, "boton": true}
+  ],
+  "sello": {"t0": 15.9, "t1": 17.95, "guino": [16.6, 17.2], "lado": 230, "x": 165, "y": 262}
+}
