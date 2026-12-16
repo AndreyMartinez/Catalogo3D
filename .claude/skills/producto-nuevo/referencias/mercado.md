@@ -106,9 +106,36 @@ Aprendido en la primera corrida (2026-10-07), con Claude in Chrome:
 - Si una página no carga o bloquea lecturas, anota «sin dato» en vez de
   inventar.
 
+## Lo que va subiendo
+
+Lo más vendido dice qué ya funciona; lo que sube dice dónde llegar antes que
+los demás. Mira las dos cosas.
+
+- **ML, «Más vendidos» por categoría** (`mercadolibre.com.mx/mas-vendidos` y
+  la categoría): anota los que no son nuestras categorías de siempre.
+- **ML, nuevos que ya venden**: en la búsqueda, publicaciones con +50 o +100
+  vendidos y pocas opiniones o fotos de pocas semanas. Es un nicho joven.
+- **Amazon México, «Productos del momento»** (Movers & Shakers) de Hogar y
+  cocina: solo como referencia, no como prueba de demanda en ML.
+- **Gemini con búsqueda de Google**:
+  `python3 generadores/ideas_gemini.py tendencias --categorias … --tipos …`
+  deja nichos en `.claude/productos/investigacion/AAAA-MM-DD-tendencias-gemini.json`.
+  Cada nicho entra como **indicio**. Pasa a dato solo si en ML hay una
+  publicación con «+100 vendidos» del mismo nicho; si no la hay, en la ficha
+  va como «indicio» y la Demanda puntúa 1–2. A `--tipos` y `--categorias`
+  solo van palabras: nunca cifras de ventas.
+- Si el JSON dice «sin búsqueda (opinión del modelo)», Gemini no buscó:
+  repítelo o descártalo.
+
+Todo es lectura. Las reglas de arriba valen igual: no inicies sesión, no
+compres, no preguntes en publicaciones, no hagas clic en anuncios.
+
 ## Tus propias ventas como referencia
 
-`tablero.py ver` imprime, por categoría, tus unidades/semana por publicación
-(mediana). Úsalo para calibrar: si tu portacontroles vende 2/semana por
+`tablero.py propio` es la fase 1 de la skill: por publicación, unidades de los
+últimos 28 días contra los 28 anteriores, la etiqueta escalar / estable /
+se queda y la marca «sin stock» (una caída sin stock es de inventario, no de
+demanda). `tablero.py ver` imprime, por categoría, tus unidades/semana por
+publicación (mediana). Úsalo para calibrar: si tu portacontroles vende 2/semana por
 publicación con +100 en la vitrina, una categoría adyacente donde los líderes
 apenas llegan a +25 no te va a dar más que eso.
