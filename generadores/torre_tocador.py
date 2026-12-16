@@ -48,8 +48,8 @@ PANZA = 12.0           # cuánto se cierra la tacita abajo (radio)
 PANZA_ALTO = 0.6       # fracción del alto de la tacita donde empieza a cerrarse
 PIE_TUBO = (3.0, 14.0) # el tubo también se redondea abajo: (cuánto, en qué alto)
 FUSION = 4.0           # suavidad del cuello (más = la tacita abraza el tubo)
-PARED_TUBO = 2.2
-PARED_TAZA = 2.0
+PARED_TUBO = 2.0       # 2.2 → 2.0 (16-dic): −23 g y −16 min, se sigue sintiendo maciza
+PARED_TAZA = 1.8
 ESCONDIDA = (0.6, 0.9) # pared de la tacita dentro del tubo: (hundida, grosor)
 PISO = 2.0
 DRENAJE = 5.0          # orificios del piso del tubo (diámetro)
@@ -270,9 +270,12 @@ def main():
     ap.add_argument("--r-taza", type=float, default=R_TAZA)
     ap.add_argument("--sep", type=float, default=SEP)
     ap.add_argument("--panza", type=float, default=PANZA)
+    ap.add_argument("--pared-tubo", type=float, default=PARED_TUBO)
+    ap.add_argument("--pared-taza", type=float, default=PARED_TAZA)
     ap.add_argument("--3mf", dest="tresmf", action="store_true",
                     help="también el .3mf centrado en la placa con el perfil de la casa")
     a = ap.parse_args()
+    globals().update(PARED_TUBO=a.pared_tubo, PARED_TAZA=a.pared_taza)
 
     t = Torre(a.alto, a.bajo, a.codo, a.r_tubo, a.r_taza, a.sep, a.panza)
     pieza = t.armar()
@@ -299,7 +302,8 @@ def main():
         png = render.render(pieza.v, pieza.t, tam=320, suavizado=1,
                             direccion=render.vector_vista(-18, 14))
         params = {"diseno": "torre_tocador", "alto": a.alto, "bajo": a.bajo, "codo": a.codo,
-                  "r_tubo": a.r_tubo, "r_taza": a.r_taza, "sep": a.sep, "panza": a.panza}
+                  "r_tubo": a.r_tubo, "r_taza": a.r_taza, "sep": a.sep, "panza": a.panza,
+                  "pared_tubo": a.pared_tubo, "pared_taza": a.pared_taza}
         exportar.guardar_3mf([("torre", pieza, dx, dy)], ruta, a.nombre, miniatura=png,
                              parametros=params,
                              notas="Torre de tocador: tubo para cepillos y tacita para algodón")
