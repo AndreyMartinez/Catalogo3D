@@ -5,7 +5,7 @@
     tablero.py propio [--json] [--forzar]
     tablero.py nuevo <slug> --nombre N --categoria C [--origen archivo.md]
     tablero.py fase <slug> <fase> [--nota T] [--gramos G] [--horas H]
-    tablero.py publicar <slug> <MLM...> [--precio P]
+    tablero.py publicar <slug> <MLM...> [--precio P] [--gramos-est G --horas-est H --plazo D]
     tablero.py veredicto <slug> <escalar|potenciar|iterar|retirar> [--nota T]
 
 Solo biblioteca estándar. Las ventas salen de ~/.catalogo3d/ml_datos.json,
@@ -122,6 +122,26 @@ def lineas_base(ml):
     return {c: (statistics.median(x), len(x)) for c, x in por_cat.items()}
 
 
+def primera_venta(ml, item_id, desde):
+    v = (ml or {}).get("ventas", {}).get(item_id)
+    dias = sorted(d for d, n in (v or {}).get("por_dia", {}).items() if d >= desde and n)
+    return dias[0] if dias else None
+
+
+def por_imprimir(p, ml):
+    """Publicado sin imprimir y ya con venta: es lo primero que toca.
+    Devuelve (fecha de la primera venta, días que quedan del plazo) o None."""
+    if p.get("impreso", True) or not p.get("ml_id") or p["fase"] == "cerrado":
+        return None
+    f = primera_venta(ml, p["ml_id"], p["publicado"])
+    if not f:
+        return None
+    quedan = None
+    if p.get("plazo_dias"):
+        quedan = p["plazo_dias"] - (date.today() - date.fromisoformat(f)).days
+    return f, quedan
+
+
 def ventas_desde(ml, item_id, desde):
     v = (ml or {}).get("ventas", {}).get(item_id)
     if not v:
@@ -191,6 +211,17 @@ def cmd_ver(a):
     if not prods:
         print(f"Tablero vacío ({TABLERO}). Arranca con la fase 1: investigar mercado.")
         return
+
+    # Lo vendido sin imprimir va primero: tiene un plazo de entrega corriendo.
+    urgentes = {s: por_imprimir(p, ml) for s, p in prods.items()}
+    urgentes = {s: u for s, u in urgentes.items() if u}
+    for slug, (f, quedan) in urgentes.items():
+        plazo = (f", quedan {quedan} días del plazo" if quedan is not None
+                 else " (sin plazo registrado)")
+        print(f"⚠️ primera venta: imprimir — {slug} vendió el {f}{plazo}")
+    if urgentes:
+        print()
+    prods = dict(sorted(prods.items(), key=lambda x: x[0] not in urgentes))
 
     for slug, p in prods.items():
         rev = revision_pendiente(p)
@@ -330,15 +361,31 @@ def cmd_nuevo(a):
 def cmd_fase(a):
     t = cargar()
     p = producto(t, a.slug)
-    p["fase"] = a.fase
+    # Imprimir algo ya publicado (se vendió primero) no lo saca de «publicado».
+    if not (a.fase == "impreso" and p.get("ml_id")):
+        p["fase"] = a.fase
     ev = {"fecha": hoy(), "evento": a.fase, "nota": a.nota or ""}
     if a.gramos is not None:
         p["gramos"] = ev["gramos"] = a.gramos
         p["costo"] = round(a.gramos / 1000 * CONFIG["precio_kg"] + CONFIG["paqueteria"], 2)
     if a.horas is not None:
         p["horas"] = ev["horas"] = a.horas
+    avisos = []
+    if a.fase == "impreso":
+        p["impreso"] = True
+        for real, est, que in ((a.gramos, p.get("gramos_est"), "gramos"),
+                               (a.horas, p.get("horas_est"), "horas")):
+            if real is not None and est:
+                dif = (real - est) / est
+                if abs(dif) > CONFIG.get("diferencia_ficha", 0.10):
+                    avisos.append(f"{que}: real {real} contra {est} estimado ({dif:+.0%}) "
+                                  "→ corrige la ficha de ML")
+        if p.get("ml_id"):
+            avisos.append("cambia la foto principal de ML por una foto real de la pieza")
     p["historial"].append(ev)
     guardar(t)
+    for x in avisos:
+        print("⚠️ " + x)
     extra = f" · {a.gramos} g (${p['costo']})" if a.gramos is not None else ""
     extra += f" · {a.horas} h" if a.horas is not None else ""
     anotar(a.slug, f"fase **{a.fase}**{extra}. {a.nota or ''}")
@@ -351,6 +398,12 @@ def cmd_publicar(a):
     p.update(fase="publicado", ml_id=a.ml_id, publicado=a.fecha or hoy(), revisiones=[])
     if a.precio:
         p["precio"] = a.precio
+    # Publicado sin imprimir (flujo normal): peso y horas son del laminador
+    # hasta la primera impresión, y el plazo es el MANUFACTURING_TIME de ML.
+    p["impreso"] = bool(a.ya_impreso or p.get("impreso"))
+    for campo in ("gramos_est", "horas_est", "plazo"):
+        if getattr(a, campo) is not None:
+            p["plazo_dias" if campo == "plazo" else campo] = getattr(a, campo)
     p["historial"].append({"fecha": hoy(), "evento": "publicado", "nota": a.ml_id})
     guardar(t)
     anotar(a.slug, f"publicado {a.ml_id} a ${a.precio or '?'}; revisiones en semanas "
@@ -417,6 +470,10 @@ def main():
     s.add_argument("ml_id")
     s.add_argument("--precio", type=float)
     s.add_argument("--fecha", help="AAAA-MM-DD si se publicó antes de hoy")
+    s.add_argument("--gramos-est", type=float, help="gramos del laminador (sin imprimir)")
+    s.add_argument("--horas-est", type=float, help="horas del laminador (sin imprimir)")
+    s.add_argument("--plazo", type=int, help="días de fabricación declarados en ML")
+    s.add_argument("--ya-impreso", action="store_true", help="la pieza ya se imprimió antes")
     s.set_defaults(fn=cmd_publicar)
 
     s = sub.add_parser("veredicto")
