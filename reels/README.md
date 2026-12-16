@@ -23,5 +23,9 @@ Reglas de ML en su docstring (vertical, sin precio ni envío, logo chico, 10–6
 | Portacontroles Tejido v2 | `portacontroles_tejido.json` | 12-14 en revisión | 12-14 |
 | Portacepillos Trenzado v2 | `portacepillos_trenzado.json` | 12-14 en revisión | 12-14 |
 | Bandeja recibidor con florero | `bandeja_florero.json` | 12-14 en revisión | 12-14 |
+| Portacontroles aros «Regalos Sorpresa» v3 | `portacontroles_aros.json` | 12-16 en revisión (borrar #Kb6kI3 al publicarse) | — |
+
+**Aros (MLM5325516982):** `portacontroles02.3mf` no es la pieza que se vende (tapa y base planas más
+anchas); fotos y toma salen de la foto real de ML: 8 aros redondos iguales, sin borde arriba.
 
 Tomas y salidas viven fuera del repo: `~/Desktop/own design 3d/Pruebas de productos/reels/`.
