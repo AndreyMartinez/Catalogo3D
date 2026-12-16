@@ -11,6 +11,8 @@
   "umbral_potenciar": 0.3,
   "ventas_minimas_para_confiar": 8,
   "dias_datos_viejos": 7,
+  "tendencia_cae": 0.3,
+  "caida_max_escalar": 0.2,
   "categorias": {
     "portacontroles": [
       "control remoto",
@@ -43,6 +45,8 @@
       "maceta"
     ]
   },
+  "gemini_usd_millon_tokens_imagen": 60,
+  "diferencia_ficha": 0.1,
   "_ayuda": {
     "revisiones_semanas": "semanas después de publicar en que toca revisar",
     "umbral_escalar": "fracción de la mediana de su categoría (u/semana) para recomendar escalar",
@@ -50,6 +54,10 @@
     "ventas_minimas_para_confiar": "con menos ventas el reporte avisa que es ruido",
     "categorias": "palabras del título de ML que asignan cada publicación a una categoría (la primera que coincida)",
     "precio_kg": "filamento MXN/kg — igual que .catalogo3d_costos.json (estudio de mercado §3)",
-    "paqueteria": "costo fijo por venta: caja, semillas, etiquetas, maceta regalo"
+    "paqueteria": "costo fijo por venta: caja, semillas, etiquetas, maceta regalo",
+    "tendencia_cae": "tablero.py propio: si las ventas de 28 días caen esta fracción o más contra los 28 anteriores, la publicación «se queda»",
+    "caida_max_escalar": "tablero.py propio: para «escalar» debe vender ≥ la mediana y no caer más que esto",
+    "gemini_usd_millon_tokens_imagen": "ideas_gemini.py: US$ por millón de tokens de imagen de salida de gemini-3.1-flash-image (≈US$0.067 por imagen 1K). Tomado de la tabla de precios de Gemini y de un hilo del foro de Google (dic 2026); confirmar en ai.google.dev/gemini-api/docs/pricing",
+    "diferencia_ficha": "tablero.py fase impreso: si gramos u horas reales se alejan más que esto del estimado, pide corregir la ficha"
   }
 }

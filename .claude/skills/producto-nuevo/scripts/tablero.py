@@ -2,9 +2,10 @@
 """Tablero de productos nuevos: de la idea al veredicto.
 
     tablero.py ver [slug]
+    tablero.py propio [--json] [--forzar]
     tablero.py nuevo <slug> --nombre N --categoria C [--origen archivo.md]
     tablero.py fase <slug> <fase> [--nota T] [--gramos G] [--horas H]
-    tablero.py publicar <slug> <MLM...> [--precio P]
+    tablero.py publicar <slug> <MLM...> [--precio P] [--gramos-est G --horas-est H --plazo D]
     tablero.py veredicto <slug> <escalar|potenciar|iterar|retirar> [--nota T]
 
 Solo biblioteca estándar. Las ventas salen de ~/.catalogo3d/ml_datos.json,
@@ -21,7 +22,8 @@ from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
 CONFIG = json.loads((SKILL / "config.json").read_text(encoding="utf-8"))
-ML_DATOS = Path.home() / ".catalogo3d" / "ml_datos.json"
+# ML_DATOS se puede apuntar a un archivo de prueba; por omisión, el de colecta-full.
+ML_DATOS = Path(os.environ.get("ML_DATOS", Path.home() / ".catalogo3d" / "ml_datos.json"))
 
 FASES = ["investigado", "propuesto", "diseno", "impreso", "publicado", "cerrado"]
 VEREDICTOS = ["escalar", "potenciar", "iterar", "retirar"]
@@ -120,6 +122,26 @@ def lineas_base(ml):
     return {c: (statistics.median(x), len(x)) for c, x in por_cat.items()}
 
 
+def primera_venta(ml, item_id, desde):
+    v = (ml or {}).get("ventas", {}).get(item_id)
+    dias = sorted(d for d, n in (v or {}).get("por_dia", {}).items() if d >= desde and n)
+    return dias[0] if dias else None
+
+
+def por_imprimir(p, ml):
+    """Publicado sin imprimir y ya con venta: es lo primero que toca.
+    Devuelve (fecha de la primera venta, días que quedan del plazo) o None."""
+    if p.get("impreso", True) or not p.get("ml_id") or p["fase"] == "cerrado":
+        return None
+    f = primera_venta(ml, p["ml_id"], p["publicado"])
+    if not f:
+        return None
+    quedan = None
+    if p.get("plazo_dias"):
+        quedan = p["plazo_dias"] - (date.today() - date.fromisoformat(f)).days
+    return f, quedan
+
+
 def ventas_desde(ml, item_id, desde):
     v = (ml or {}).get("ventas", {}).get(item_id)
     if not v:
@@ -190,6 +212,18 @@ def cmd_ver(a):
         print(f"Tablero vacío ({TABLERO}). Arranca con la fase 1: investigar mercado.")
         return
 
+    # Lo vendido sin imprimir va primero: tiene un plazo de entrega corriendo.
+    urgentes = {s: por_imprimir(p, ml) for s, p in prods.items()}
+    urgentes = {s: u for s, u in urgentes.items() if u}
+    for slug, (f, quedan) in urgentes.items():
+        plazo = (" (sin plazo registrado)" if quedan is None else
+                 f", quedan {quedan} días del plazo" if quedan >= 0 else
+                 f", ⚠️ plazo vencido hace {-quedan} días")
+        print(f"⚠️ primera venta: imprimir — {slug} vendió el {f}{plazo}")
+    if urgentes:
+        print()
+    prods = dict(sorted(prods.items(), key=lambda x: x[0] not in urgentes))
+
     for slug, p in prods.items():
         rev = revision_pendiente(p)
         marca = f"  ⏰ revisión semana {rev}" if rev else ""
@@ -212,6 +246,98 @@ def cmd_ver(a):
         if a.slug:
             for h in p.get("historial", []):
                 print(f"             {h['fecha']} {h['evento']}: {h.get('nota', '')}")
+
+
+def tendencias_propias(ml, bases):
+    """Por publicación: unidades de los últimos 28 días contra los 28
+    anteriores y su lugar frente a la mediana de su categoría.
+
+    Entran todas las publicaciones activas, también las que no vendieron:
+    una que se queda en cero es justo la que hay que ver."""
+    generado = _fecha(ml["generado"])
+    corte = date.fromordinal(generado.toordinal() - 28).isoformat()
+    antes = date.fromordinal(generado.toordinal() - 56).isoformat()
+    titulos = {k: p.get("titulo") for k, p in ml.get("publicaciones", {}).items()
+               if p.get("estado", "active") == "active"}
+    ids = set(titulos) | set(ml.get("ventas", {}))
+    filas = []
+    for iid in ids:
+        v = ml.get("ventas", {}).get(iid, {})
+        por_dia = v.get("por_dia", {})
+        u28 = sum(n or 0 for d, n in por_dia.items() if d > corte)
+        u_prev = sum(n or 0 for d, n in por_dia.items() if antes < d <= corte)
+        if iid not in titulos and not (u28 or u_prev):
+            continue  # pausada o cerrada y sin ventas recientes: no aporta
+        cat = categoria_de(titulos.get(iid) or v.get("titulo"))
+        ritmo = u28 / 4
+        base = bases.get(cat, (None, 0))[0]
+        tend = (u28 - u_prev) / u_prev if u_prev else None
+        frac = ritmo / base if base else None
+        if frac is not None and frac >= CONFIG["umbral_escalar"] and \
+                (tend is None or tend >= -CONFIG["caida_max_escalar"]):
+            etiqueta = "escalar"
+        elif (tend is not None and tend <= -CONFIG["tendencia_cae"]) or \
+                (frac is not None and frac < CONFIG["umbral_potenciar"]):
+            etiqueta = "se queda"
+        else:
+            etiqueta = "estable"
+        pub = ml.get("publicaciones", {}).get(iid, {})
+        filas.append({
+            "id": iid, "titulo": titulos.get(iid) or v.get("titulo") or "",
+            "categoria": cat, "u28": u28, "u_prev": u_prev,
+            "tendencia": None if tend is None else round(tend, 2),
+            "ritmo": round(ritmo, 2), "mediana_cat": round(base, 2) if base else None,
+            "full": pub.get("logistic_type") == "fulfillment",
+            # Sin stock, una caída es de inventario, no de demanda.
+            "sin_stock": pub.get("disponible_publicado") == 0,
+            "activa": iid in titulos, "etiqueta": etiqueta})
+    orden = {"escalar": 0, "estable": 1, "se queda": 2}
+    filas.sort(key=lambda f: (orden[f["etiqueta"]], -f["u28"]))
+    return filas
+
+
+def cmd_propio(a):
+    ml = ventas_ml()
+    if not ml:
+        sys.exit("Sin ml_datos.json — corre colecta-full/scripts/traer_datos.py --dias 125")
+    edad = (date.today() - _fecha(ml["generado"])).days
+    if edad > CONFIG["dias_datos_viejos"] and not a.forzar:
+        sys.exit(f"Los datos tienen {edad} días (máximo {CONFIG['dias_datos_viejos']}). "
+                 "Refresca primero:\n  python3 .claude/skills/colecta-full/scripts/"
+                 "traer_datos.py --dias 125\n(o --forzar para verlos así)")
+    if ml.get("dias_historial", 90) < 56:
+        sys.exit(f"ml_datos.json cubre {ml.get('dias_historial')} días; hacen falta 56 "
+                 "(28 + 28). Refresca con --dias 125.")
+    bases = lineas_base(ml)
+    filas = tendencias_propias(ml, bases)
+    print(f"Ventas ML al {_fecha(ml['generado'])} · últimos 28 días contra los 28 anteriores\n")
+    print(f"{'etiqueta':9s} {'u28':>4s} {'antes':>5s} {'tend':>6s} {'u/sem':>5s} "
+          f"{'mediana':>7s}  {'categoría':15s} publicación")
+    for f in filas:
+        tend = "nueva" if f["tendencia"] is None and f["u28"] else (
+            "—" if f["tendencia"] is None else f"{f['tendencia'] * 100:+.0f}%")
+        med = f"{f['mediana_cat']:.2f}" if f["mediana_cat"] else "—"
+        full = (" [Full]" if f["full"] else "") + (" ⚠️ sin stock" if f["sin_stock"] else "")
+        print(f"{f['etiqueta']:9s} {f['u28']:4d} {f['u_prev']:5d} {tend:>6s} "
+              f"{f['ritmo']:5.2f} {med:>7s}  {f['categoria']:15s} "
+              f"{f['id']} {f['titulo'][:48]}{full}")
+    if any(f["sin_stock"] and f["etiqueta"] == "se queda" for f in filas):
+        print("\n⚠️ sin stock: esa caída es de inventario, no de demanda (ver colecta-full).")
+    print("\nPor categoría (u en 28 días · mediana u/semana por publicación):")
+    por_cat = {}
+    for f in filas:
+        por_cat.setdefault(f["categoria"], [0, 0])
+        por_cat[f["categoria"]][0] += f["u28"]
+        por_cat[f["categoria"]][1] += f["u_prev"]
+    for c, (u, up) in sorted(por_cat.items(), key=lambda x: -x[1][0]):
+        m = bases.get(c, (0, 0))[0]
+        print(f"  {c:16s} {u:4d} u (antes {up:3d}) · mediana {m:.2f}")
+    if a.json:
+        DATOS.mkdir(parents=True, exist_ok=True)
+        ruta = DATOS / f"propio-{_fecha(ml['generado'])}.json"
+        ruta.write_text(json.dumps({"generado": ml["generado"], "filas": filas},
+                                   ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"\nTabla en {ruta} (local, fuera del commit)")
 
 
 def cmd_nuevo(a):
@@ -239,15 +365,31 @@ def cmd_nuevo(a):
 def cmd_fase(a):
     t = cargar()
     p = producto(t, a.slug)
-    p["fase"] = a.fase
+    # Imprimir algo ya publicado (se vendió primero) no lo saca de «publicado».
+    if not (a.fase == "impreso" and p.get("ml_id")):
+        p["fase"] = a.fase
     ev = {"fecha": hoy(), "evento": a.fase, "nota": a.nota or ""}
     if a.gramos is not None:
         p["gramos"] = ev["gramos"] = a.gramos
         p["costo"] = round(a.gramos / 1000 * CONFIG["precio_kg"] + CONFIG["paqueteria"], 2)
     if a.horas is not None:
         p["horas"] = ev["horas"] = a.horas
+    avisos = []
+    if a.fase == "impreso":
+        p["impreso"] = True
+        for real, est, que in ((a.gramos, p.get("gramos_est"), "gramos"),
+                               (a.horas, p.get("horas_est"), "horas")):
+            if real is not None and est:
+                dif = (real - est) / est
+                if abs(dif) > CONFIG.get("diferencia_ficha", 0.10):
+                    avisos.append(f"{que}: real {real} contra {est} estimado ({dif:+.0%}) "
+                                  "→ corrige la ficha de ML")
+        if p.get("ml_id"):
+            avisos.append("cambia la foto principal de ML por una foto real de la pieza")
     p["historial"].append(ev)
     guardar(t)
+    for x in avisos:
+        print("⚠️ " + x)
     extra = f" · {a.gramos} g (${p['costo']})" if a.gramos is not None else ""
     extra += f" · {a.horas} h" if a.horas is not None else ""
     anotar(a.slug, f"fase **{a.fase}**{extra}. {a.nota or ''}")
@@ -260,6 +402,15 @@ def cmd_publicar(a):
     p.update(fase="publicado", ml_id=a.ml_id, publicado=a.fecha or hoy(), revisiones=[])
     if a.precio:
         p["precio"] = a.precio
+    # Publicado sin imprimir (flujo normal): peso y horas son del laminador
+    # hasta la primera impresión, y el plazo es el MANUFACTURING_TIME de ML.
+    # Ya impreso si se dice, si lo estaba, o si es un producto de antes del
+    # flujo sin imprimir (llegó a fase impreso o tiene gramos reales).
+    p["impreso"] = bool(a.ya_impreso or p.get("impreso") or p.get("gramos")
+                        or any(h.get("evento") == "impreso" for h in p.get("historial", [])))
+    for campo in ("gramos_est", "horas_est", "plazo"):
+        if getattr(a, campo) is not None:
+            p["plazo_dias" if campo == "plazo" else campo] = getattr(a, campo)
     p["historial"].append({"fecha": hoy(), "evento": "publicado", "nota": a.ml_id})
     guardar(t)
     anotar(a.slug, f"publicado {a.ml_id} a ${a.precio or '?'}; revisiones en semanas "
@@ -301,6 +452,11 @@ def main():
     s.add_argument("slug", nargs="?")
     s.set_defaults(fn=cmd_ver)
 
+    s = sub.add_parser("propio", help="qué vende cada publicación y hacia dónde va")
+    s.add_argument("--json", action="store_true", help="guarda la tabla en .claude/productos/")
+    s.add_argument("--forzar", action="store_true", help="usa datos viejos sin refrescar")
+    s.set_defaults(fn=cmd_propio)
+
     s = sub.add_parser("nuevo")
     s.add_argument("slug")
     s.add_argument("--nombre", required=True)
@@ -321,6 +477,10 @@ def main():
     s.add_argument("ml_id")
     s.add_argument("--precio", type=float)
     s.add_argument("--fecha", help="AAAA-MM-DD si se publicó antes de hoy")
+    s.add_argument("--gramos-est", type=float, help="gramos del laminador (sin imprimir)")
+    s.add_argument("--horas-est", type=float, help="horas del laminador (sin imprimir)")
+    s.add_argument("--plazo", type=int, help="días de fabricación declarados en ML")
+    s.add_argument("--ya-impreso", action="store_true", help="la pieza ya se imprimió antes")
     s.set_defaults(fn=cmd_publicar)
 
     s = sub.add_parser("veredicto")
