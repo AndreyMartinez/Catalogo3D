@@ -28,7 +28,7 @@ galería, el motor o un skill, propón `sdd`; si es una tarea puntual, hazla.
 
 | Grupo | Skill | Para qué |
 |---|---|---|
-| Producto nuevo y mercado | `producto-nuevo` | Del dato de mercado (ML/Amazon, «+100 vendidos») a 10 propuestas, diseño, prototipo, publicación y seguimiento semanas 2/4/6. Corre con Opus 5.5. |
+| Producto nuevo y mercado | `producto-nuevo` | Lo propio (ventas por publicación) y lo externo (ML, tendencias de Gemini) → 10 propuestas con concepto de Gemini en PDF → `.3mf` fiel → publicar sin imprimir → plan de publicidad → imprimir con la primera venta. Corre con Opus 5.5. |
 | | `estudio-mercado` | Rutina del domingo: ventas de la semana, competencia y el estudio vivo. |
 | Producción e impresión | `colecta-full` | Cuándo programar la colecta a Full, cuánto mandar y en qué orden imprimir. |
 | | `optimizar-pieza` | Arreglar una pieza puntual: acabado, peso, paredes, bordes. |

@@ -1,6 +1,6 @@
 # Diseño — Producto nuevo con concepto de Gemini
 
-> Estado: borrador para aprobar · 2026-12-16 · responde a `requirements.md` (aprobado)
+> Estado: cerrado (aprobado y ejecutado) · 2026-12-16 · responde a `requirements.md` (aprobado)
 
 ## 1. Idea general
 

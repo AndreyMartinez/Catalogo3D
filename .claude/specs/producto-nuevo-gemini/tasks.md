@@ -1,6 +1,6 @@
 # Plan de implementación — Producto nuevo con concepto de Gemini
 
-> Estado: borrador para aprobar · 2026-12-16 · responde a `requirements.md` y `design.md` (aprobados)
+> Estado: cerrado (aprobado y ejecutado) · 2026-12-16 · responde a `requirements.md` y `design.md` (aprobados)
 >
 > Con este plan aprobado, las tareas se ejecutan seguidas. Solo se para por un
 > bloqueo real: falta un acceso o un dato, el spec resulta estar mal, o algo
@@ -102,6 +102,18 @@ Otro cambio fuera del plan original: `reporte-visual` no tenía bloque para imá
 | `gemini-3.1-flash-image` | Estimado: 26 imágenes. **Real: 22 imágenes** | Real: ~1,500 tokens por imagen × US$60 por millón = ~US$0.09 | Estimado ~US$1.75 · **real US$2.04** |
 | Gemini texto + `google_search` | 1 prueba + 3–5 llamadas | búsqueda gratis bajo 5,000 al mes; texto `⚠️ falta el dato` del modelo | **~US$0** + centavos |
 | API de Mercado Libre | lecturas (ventas, categorías) | sin costo | US$0 |
-| Publicidad ML | ninguna en esta tarea | — | US$0 |
+| Publicidad ML | una campaña propia para el primer producto, creada con el «sí» de Raphael | cifras fuera del repo (`.claude/productos/`) | — |
 
 **Tokens de Claude estimados:** ~120 k en la sesión (Opus) + ~105 k en subagentes (Sonnet).
+
+## Primera salida completa (fases 4 a 6, 2026-12-16)
+
+Con el «sí» de Raphael se corrió el resto del flujo con la propuesta **Sujetalibros Arco facetado**:
+
+- Fase 4: generador `generadores/sujetalibros_arco.py` (par en espejo, acostado sobre la espalda), `.3mf` laminado con el perfil de la casa.
+- Fase 5: fotos de ML con Gemini desde el render, en negro y gris; dos publicaciones en una familia, sin imprimir, con `MANUFACTURING_TIME` de 2 días. Registradas con `tablero.py publicar`.
+- Fase 6: plan de publicidad en PDF con la referencia medida y la regla 7/14 días; con el «sí», campaña propia en Product Ads (creada en Chrome: la API da 401 al escribir). Los ajustes automáticos de presupuesto de ML vienen encendidos y suben el gasto solos: se apagan.
+- Pendiente fuera de este spec: imprimir con la primera venta (aviso del tablero) y revisar la campaña a los 7 y 14 días.
+
+Aprendido: el crédito prepagado de la API de Gemini se acaba (HTTP 402) y deja a medias un juego de fotos; revisar el saldo antes de pedir más de un color.
+

@@ -1,6 +1,6 @@
 # Requisitos — Producto nuevo con concepto de Gemini
 
-> Estado: borrador para aprobar · 2026-12-16 · skill afectada: `.claude/skills/producto-nuevo/`
+> Estado: cerrado (aprobado y ejecutado) · 2026-12-16 · skill afectada: `.claude/skills/producto-nuevo/`
 
 ## Introducción
 
