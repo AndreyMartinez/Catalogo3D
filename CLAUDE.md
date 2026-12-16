@@ -34,6 +34,7 @@ galería, el motor o un skill, propón `sdd`; si es una tarea puntual, hazla.
 | | `optimizar-pieza` | Arreglar una pieza puntual: acabado, peso, paredes, bordes. |
 | | `transform` | Paquete completo de mejoras a una pieza: capa, soporte, tamaño, placa llena. |
 | Lectura | `reporte-visual` | Cualquier análisis en un PDF con gráficas y poco texto, que se abre solo. El usuario prefiere ver a leer. |
+| Reclamos | `expediente-reclamo` | Queja formal (Concilianet/PROFECO, ML, Amazon…) con capturas reales resaltadas, pruebas numeradas, conversación completa en anexo y texto listo para pegar. |
 | Código | `sdd` | Requisitos → diseño → tareas → implementación, con aprobación en cada paso. |
 
 ### Código

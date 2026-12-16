@@ -1,0 +1,48 @@
+{
+ "salida": "~/Documents/Reclamos/ejemplo/expediente.pdf",
+ "titulo_pdf": "Expediente de queja · Reclamante vs. Proveedor",
+ "autor": "Reclamante",
+ "capturas": "~/Documents/Reclamos/ejemplo/capturas",
+ "dirs_imagenes": ["capturas/marcadas"],
+ "portada": {
+  "rotulo": "EXPEDIENTE DE QUEJA  ·  CONCILIANET (PROFECO)",
+  "titulo": ["Primera línea del título", "segunda línea"],
+  "subtitulo": "Reclamante  contra  Proveedor (razón social)",
+  "pie": "Todas las imágenes son capturas de pantalla reales tomadas el DD/MM/AAAA. El resaltado amarillo es mío.",
+  "tabla": [["Reclamante", "..."], ["Proveedor", "Razón social y domicilio"], ["Consulta ante el proveedor", "número, fecha, estado"],
+            ["Monto reclamado", "$0.00 MXN: de dónde sale"], ["Fecha de corte", "DD de mes de AAAA"]],
+  "kpis": [["$0.00", "monto reclamado", "rojo"], ["0 días", "sin resolver", "navy"], ["0 veces", "pidieron lo mismo", "navy"],
+           ["0", "agentes distintos", "navy"], ["$0", "resuelto a la fecha", "rojo"]]
+ },
+ "encabezado": {"izq": "EXPEDIENTE DE QUEJA · CONCILIANET (PROFECO)", "der": "Reclamante  vs.  Proveedor"},
+ "pie": "Consulta 000000 · corte DD/MM/AAAA",
+ "etiquetas": {"PIDE": ["Pide otra vez los datos", "rojo"], "ARCHIVO": ["Adjunto", "azul"], "RECONOCE": ["Reconoce", "verde"],
+               "PROMETE": ["Promete fecha", "ambar"], "AUTO": ["Respuesta automática", "gris"]},
+ "secciones": [
+  {"num": "1", "titulo": "Resumen ejecutivo", "clave": "res", "bloques": [
+    {"tipo": "hallazgos", "items": [["Hallazgo en una frase.", "Detalle con cita textual «…».", "3"]]},
+    {"tipo": "h2", "texto": "Cómo leer este expediente"}, {"tipo": "texto", "texto": "Cada afirmación remite a una <b>prueba</b>…"}]},
+  {"num": "2", "titulo": "Cronología de los hechos", "clave": "cro", "bloques": [
+    {"tipo": "tabla", "anchos": [17, null, 27], "filas": [["Fecha", "Hecho", "Prueba"], ["01/01", "…", "3.1"]]}]},
+  {"num": "3", "titulo": "El dinero", "clave": "din", "intro": "Texto corto.", "bloques": [
+    {"tipo": "tabla", "anchos": [null, 26, 70], "total": true, "filas": [["Concepto", "Monto", "Fuente"], ["Total", "$0", "prueba 3.1"]]},
+    {"tipo": "prueba", "cod": "3.1", "titulo": "Título con la cita clave", "meta": "De dónde sale · fecha · quién",
+     "img": "captura.png", "ancho": 140, "nota": "Qué demuestra, en una o dos frases."},
+    {"tipo": "prueba", "cod": "3.2", "titulo": "Dos capturas con rótulo", "img": [{"img": "a.png", "rotulo": "A · …"}, {"img": "b.png", "rotulo": "B · …", "ancho": 100}]},
+    {"tipo": "razones", "titulo": "Por qué debe responder", "intro": "…", "items": [["Hecho en negrita.", "Detalle."]]}]},
+  {"num": "4", "titulo": "Lo que pido", "clave": "pet", "bloques": [
+    {"tipo": "peticiones", "items": ["Que…", "Que…"]}, {"tipo": "h2", "texto": "Anexos"}, {"tipo": "texto", "estilo": "P", "texto": "I. …"}]},
+  {"num": "I", "titulo": "Anexo I · Consulta 000000", "indice": "Anexo I · Consulta 000000 completa, en capturas", "clave": "a1",
+   "estilo_intro": "P", "intro": "Página …, capturada completa y cortada mensaje por mensaje.", "bloques": [
+    {"tipo": "conversacion", "cabecera": "000000-02.png", "mensajes": [
+      {"img": "000000-03.png", "fecha": "01/01/2026", "quien": "Yo · apertura", "empresa": false, "tags": []},
+      {"img": "000000-04.png", "fecha": "02/01/2026", "quien": "Proveedor · Agente", "empresa": true, "tags": ["PIDE"]}]}]}
+ ],
+ "marcas": {"000000-04.png": ["frase que cabe en un renglón", {"t": "$ 67.60", "x0": 785, "x1": -12}]},
+ "ocultar": {"venta.png": [[28, 180, 505, 240, "Datos del comprador ocultos (privacidad)"]]},
+ "recortar": {"panel.png": [0, 0, 900, 1000]},
+ "copiar": [["correo.png", "anexo-B-correo.png"]],
+ "concilianet": {"salida": "~/Documents/Reclamos/ejemplo/00-texto-para-concilianet.txt",
+                 "campos": [["PROVEEDOR", "…", null], ["MONTO RECLAMADO", "0.00", null], ["HECHOS - VERSION LARGA", "…", 3000],
+                            ["HECHOS - VERSION CORTA", "…", 600], ["LO QUE PIDO", "…", 600]]}
+}
