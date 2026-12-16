@@ -118,7 +118,11 @@ solo indicio. Pregunta en qué categorías enfocar.
 
 ## 3. Propuestas con concepto de Gemini
 
-Lee `referencias/limites-de-diseno.md` **antes** de proponer. Cada propuesta
+Lee `referencias/limites-de-diseno.md` **antes** de proponer. Cada idea sale
+de una de las seis recetas de `referencias/como-nacen-las-ideas.md` (hermana de
+lo que sube, dos +1000 en una pieza, cambiar el material del líder, un rasgo
+que mata un dolor, lo útil como pieza decorativa, geometría propia). Ese
+método es el de las propuestas del 16-dic que Raphael aprobó. Cada propuesta
 usa la ficha, las puertas y la rúbrica de `referencias/ficha-propuesta.md`:
 
 - **Diez**, repartidas entre las categorías elegidas: al menos 2 que mejoren o
@@ -233,24 +237,24 @@ se imprimen y prueban antes de publicar.
   **cada** foto contra la pieza (número de gajos, giro, estría) y que la escena
   no prometa lo que la pieza no hace (planta que no cabe en la boca, agua en
   pared de una vuelta). Una foto **en uso** y una del diferenciador. Súbelas a
-  1200×1200.
-- **Tiempo de fabricación (`MANUFACTURING_TIME`).** Como no hay stock impreso,
-  declara en cuánto tiempo hay producto. Antes de publicar consulta
-  `GET /categories/{categoria}/sale_terms`: si la categoría acepta
-  `MANUFACTURING_TIME`, usa el formato que devuelve y el **plazo mínimo** que
-  alcance para imprimir y enviar (ML da menos exposición a plazos largos). Si
-  **no** lo acepta, para y pregunta al usuario: publicar con stock 1 e
-  imprimir el mismo día de la venta, o imprimir antes. No lo decidas solo.
+  1200×1200. **La portada (foto 1) es la de uso, nunca la de fondo blanco**
+  (Raphael, 16-dic); las de estudio van después.
+- **Sin plazo de fabricación: el envío es inmediato.** Nunca declares
+  `MANUFACTURING_TIME` ni escribas «hecho a pedido» o «se envía en N días» en
+  la descripción (Raphael, 16-dic: «que sea totalmente inmediato»). La
+  publicación sale con stock y con despacho normal. Al entrar una venta, la
+  pieza se imprime **ese mismo día** (fase 7). Si la pieza tarda más de ~10 h
+  por unidad, imprime 1 por color antes de publicar y dilo.
 - **La publicación la crea el usuario** en ML. Solo si él lo pide con un «sí»
   explícito se publica por API: subir fotos (`POST /pictures/items/upload`),
   `POST /items/validate`, `POST /items` con `family_name` (≤ 60, sin color),
-  el término `MANUFACTURING_TIME` en `sale_terms` y la descripción en
+  `sale_terms` solo con la garantía (**sin** `MANUFACTURING_TIME`) y la descripción en
   `POST /items/{id}/description`; copiar categoría y atributos de una
   publicación hermana. Cuando exista:
 
 ```bash
 python3 .claude/skills/producto-nuevo/scripts/tablero.py publicar <slug> MLM1234567890 \
-    --precio 198 --gramos-est 140 --horas-est 3.2 --plazo 5
+    --precio 198 --gramos-est 140 --horas-est 3.2
 # --ya-impreso si es la excepción que se imprimió antes
 ```
 
@@ -277,9 +281,10 @@ Un producto nuevo sin visitas no se puede juzgar. Propón un plan por producto:
 
 ## 7. Primera venta: se imprime
 
-`tablero.py ver` pone primero **«⚠️ primera venta: imprimir»** con los días que
-quedan del plazo (la venta se ve al refrescar ventas; el aviso de ML en el
-celular sigue mandando). El usuario imprime y se registra lo real:
+`tablero.py ver` pone primero **«⚠️ primera venta: imprimir»** (la venta se
+ve al refrescar ventas; el aviso de ML en el celular sigue mandando). Como la
+publicación promete envío inmediato, se imprime **el mismo día** de la venta.
+El usuario imprime y se registra lo real:
 
 ```bash
 python3 .claude/skills/producto-nuevo/scripts/tablero.py fase <slug> impreso \
