@@ -144,11 +144,23 @@ usa la ficha, las puertas y la rúbrica de `referencias/ficha-propuesta.md`:
 - Semáforo honesto (verde / amarillo / rojo) y costo
   `gramos / 1000 × precio_kg + paqueteria`. La paquetería fija castiga lo chico.
 
-Preséntalas como **PDF visual** con `reporte-visual`: tabla ordenada por
-puntaje, las fichas con su imagen de concepto y tu recomendación de 2–3 (una
-segura y una apuesta).
+Preséntalas como **PDF visual** en el formato que Raphael aprobó el 16-dic
+(«me encantó el formato»): mensaje y KPIs, barras con el puntaje, una ficha por
+propuesta con sus dos conceptos y sus líneas, y al final tu recomendación de
+2–3 (una segura y una apuesta). No lo armes a mano:
 
-**Pausa 2.** El usuario elige 1–3 **viendo las imágenes**. Regístralas:
+```bash
+python3 .claude/skills/producto-nuevo/scripts/propuestas.py fichas.json cabecera.json \
+    --titulo "..." --fecha "..." --fuente "..." --salida .claude/mercado/visual/<fecha>-propuestas.json
+python3 .claude/skills/reporte-visual/scripts/reporte.py <salida>.json <salida>.pdf --no-abrir
+```
+
+Lee cada hoja del PDF antes de abrírselo: nada encimado ni hojas casi vacías.
+Guarda `fichas.json`, `cabecera.json` y el PDF en `.claude/productos/propuestas/`
+(fuera de git): las propuestas que no se eligen hoy quedan para otra corrida.
+
+**Pausa 2.** El usuario elige 1–3 **viendo las imágenes**. Registra **todas**
+(las no elegidas se quedan en `propuesto`, con su ficha pegada en su `.md`):
 
 ```bash
 python3 .claude/skills/producto-nuevo/scripts/tablero.py nuevo <slug> \
