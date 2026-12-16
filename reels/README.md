@@ -23,9 +23,17 @@ Reglas de ML en su docstring (vertical, sin precio ni envío, logo chico, 10–6
 | Portacontroles Tejido v2 | `portacontroles_tejido.json` | 12-14 en revisión | 12-14 |
 | Portacepillos Trenzado v2 | `portacepillos_trenzado.json` | 12-14 en revisión | 12-14 |
 | Bandeja recibidor con florero | `bandeja_florero.json` | 12-14 en revisión | 12-14 |
+| Regla del 3 (floreros + gato, educativo) | `regla_del_3.json` | — (solo Instagram) | programado 12-21 20:00 |
 | Portacontroles aros «Regalos Sorpresa» v3 | `portacontroles_aros.json` | 12-16 en revisión (borrar #Kb6kI3 al publicarse) | — |
 
 **Aros (MLM5325516982):** `portacontroles02.3mf` no es la pieza que se vende (tapa y base planas más
 anchas); fotos y toma salen de la foto real de ML: 8 aros redondos iguales, sin borde arriba.
+
+### Cambios de Flow (2026-12-16)
+
+- Flow ahora es un agente por proyecto (`flow.google.com`): las referencias se suben con «+ → Subir», se agregan a la petición y se pide en lenguaje natural. El formato (9:16) se fija en Ajustes → valores predeterminados de imagen y de video.
+- Foto con Nano Banana 3 a 2K. Animar desde el visor de la imagen: Omni 1.2 Flash 720p **8 s = 24 puntos**.
+- Flow tiende a encoger o agrandar piezas: pedir la corrección con las medidas en cm («el gato mide lo mismo que el florero grande») funcionó a la primera.
+- Reel educativo antes/después: foto fija con zoom (antes) → animación (después) → foto fija con zoom hacia afuera (cierre). 16 s.
 
 Tomas y salidas viven fuera del repo: `~/Desktop/own design 3d/Pruebas de productos/reels/`.

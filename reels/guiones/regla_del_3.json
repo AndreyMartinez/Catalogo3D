@@ -1,0 +1,18 @@
+{
+  "salida": "~/Desktop/own design 3d/Pruebas de productos/reels/Regla_del_3_v1.mp4",
+  "tomas": [
+    {"imagen": "~/Desktop/own design 3d/Pruebas de productos/reels/regla_del_3/tomas/antes.jpg", "dur": 4.6, "zoom": "in"},
+    {"video": "~/Desktop/own design 3d/Pruebas de productos/reels/regla_del_3/tomas/despues_anim.mp4", "desde": 0, "hasta": 7.2},
+    {"imagen": "~/Desktop/own design 3d/Pruebas de productos/reels/regla_del_3/tomas/despues.jpg", "dur": 4.6, "zoom": "out"}
+  ],
+  "textos": [
+    {"t0": 0.15, "t1": 2.3, "texto": "¿Tu repisa se ve *rara*\naunque esté ordenada?", "y": 0.17, "tam": 72},
+    {"t0": 2.5, "t1": 4.5, "texto": "Todo en fila\nse ve *rígido*", "y": 0.17, "tam": 80},
+    {"t0": 4.75, "t1": 6.9, "texto": "Prueba la\n*regla del 3*", "y": 0.13, "tam": 88},
+    {"t0": 7.1, "t1": 9.3, "texto": "Tres alturas:\n*alto · medio · bajo*", "y": 0.13, "tam": 74},
+    {"t0": 9.5, "t1": 11.7, "texto": "Las ramas secas\ndan la *altura*", "y": 0.13, "tam": 74},
+    {"t0": 11.95, "t1": 14.1, "texto": "Junta en *impares*\ny deja aire al lado", "y": 0.13, "tam": 72},
+    {"t0": 14.3, "t1": 16.4, "texto": "Guárdalo para\ntu próxima repisa", "y": 0.27, "tam": 64, "boton": true}
+  ],
+  "sello": {"t0": 14.3, "t1": 16.4, "guino": [15.0, 15.5], "lado": 230, "x": 165, "y": 262}
+}
