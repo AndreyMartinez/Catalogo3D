@@ -30,6 +30,12 @@ from nucleo import malla as M, render, exportar                   # noqa: E402
 
 NOMBRE = "Torre_Tocador"
 SALIDA = Path.home() / "Desktop" / "own design 3d" / "Pruebas de productos"
+AJUSTES = Path.home() / "Desktop" / "own design 3d" / "Portacontroles_Japandi.3mf"  # P2S, PLA Basic
+# Sobre el perfil de la casa (Arachne, línea 0.62): paredes de 2–2.2 mm salen
+# macizas con 2 vueltas por lado; el piso de 2 mm (8 capas de 0.24) macizo.
+LAMINADO = {"wall_loops": "2", "sparse_infill_density": "10%", "enable_support": "0",
+            "top_shell_layers": "4", "bottom_shell_layers": "9", "seam_position": "back",
+            "resolution": "0.05"}
 
 R_TUBO = 43.0          # radio del tubo por fuera (sin estría)
 R_TAZA = 52.0          # radio de la tacita arriba
@@ -234,6 +240,8 @@ def main():
     ap.add_argument("--r-taza", type=float, default=R_TAZA)
     ap.add_argument("--sep", type=float, default=SEP)
     ap.add_argument("--panza", type=float, default=PANZA)
+    ap.add_argument("--3mf", dest="tresmf", action="store_true",
+                    help="también el .3mf centrado en la placa con el perfil de la casa")
     a = ap.parse_args()
 
     t = Torre(a.alto, a.bajo, a.codo, a.r_tubo, a.r_taza, a.sep, a.panza)
@@ -251,6 +259,22 @@ def main():
     exportar.guardar_stl([("pieza", pieza, 0, 0)], base.with_suffix(".stl"), a.nombre)
     print(str(base) + ".png")
     print(base.with_suffix(".stl"))
+    if a.tresmf:
+        import estante_tazas
+        if not AJUSTES.exists():
+            sys.exit("falta el perfil de la casa: %s" % AJUSTES)
+        estante_tazas.AJUSTES = AJUSTES
+        ruta = base.with_suffix(".3mf")
+        dx, dy = 128.0 - (x0 + x1) / 2, 128.0 - (y0 + y1) / 2
+        png = render.render(pieza.v, pieza.t, tam=320, suavizado=1,
+                            direccion=render.vector_vista(-18, 14))
+        params = {"diseno": "torre_tocador", "alto": a.alto, "bajo": a.bajo, "codo": a.codo,
+                  "r_tubo": a.r_tubo, "r_taza": a.r_taza, "sep": a.sep, "panza": a.panza}
+        exportar.guardar_3mf([("torre", pieza, dx, dy)], ruta, a.nombre, miniatura=png,
+                             parametros=params,
+                             notas="Torre de tocador: tubo para cepillos y tacita para algodón")
+        estante_tazas.aplicar_perfil(ruta, LAMINADO)
+        print(ruta)
 
 
 if __name__ == "__main__":
