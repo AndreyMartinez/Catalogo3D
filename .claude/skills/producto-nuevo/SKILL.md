@@ -187,6 +187,19 @@ objetos reales entran y que se ve como el render.
 python3 .claude/skills/producto-nuevo/scripts/tablero.py publicar <slug> MLM1234567890 --precio 198
 ```
 
+- **Color nuevo en una familia que ya existe** (SR-PU-001 Blanco, 16 dic 2026):
+  fotos recoloreadas desde las del hermano con Gemini **en el navegador**, una
+  conversación nueva por foto y la forma de la boca descrita en el primer
+  prompt (las correcciones de seguimiento se cuelgan y se pierden). Se bajan
+  desde el visor (⋯ › Descargar, JPEG 2048 px). En ML, `POST /items` con el
+  mismo `family_name` y sin título: ML arma el título con el color, la pone en
+  `xd_drop_off` y manda `available_quantity` a la bodega propia. El `validate`
+  regresa 400 con el *warning* `shipping.lost_me1_by_user`, que no bloquea. En
+  Amazon cada color va como ficha suelta: se copian los atributos del hermano
+  (color, SKU y fotos por URL `mlstatic …-F.jpg` de 1200 px) y se corre antes
+  `mode=VALIDATION_PREVIEW`. Antes de suponer que falta un color en un canal,
+  consúltalo: la Gris ya estaba en Amazon.
+
 ## 6. Seguimiento y veredicto
 
 `tablero.py ver` marca las revisiones vencidas (semanas 2, 4 y 6 desde
