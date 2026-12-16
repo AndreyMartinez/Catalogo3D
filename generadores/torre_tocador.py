@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Torre de tocador en dos alturas: un tubo alto para cepillos fundido con un
-cuenco bajo para algodón, en una sola pieza con estría vertical fina.
+"""Torre de tocador en dos alturas: un tubo alto para cepillos fundido con una
+tacita baja para algodón, en una sola pieza con estría vertical fina.
 
 Concepto de Gemini v1 (`.claude/productos/conceptos/bano-torre-dos-alturas/`).
-Sale del motor del Organizador de baño Ola (dos lóbulos fundidos, piel
-«japandi» de cañas cada 4.65 mm, una sola pared). Lo nuevo:
+Dos cascarones que el laminador une:
 
-- el labio se queda alto en todo el tubo y baja en «S» hacia el cuenco
-  (el chaflán del concepto donde el tubo se encuentra con el cuenco);
-- una pared curva, continuación del tubo, lo cierra por el lado del cuenco
-  para que el algodón no se meta con los cepillos;
-- fondo plano: en el concepto el cuenco es redondo por abajo (voladizo).
+- **Tubo**: cilindro estriado con la base apenas redondeada y la boca lisa y
+  redonda. Sus estrías se ven también desde dentro de la tacita.
+- **Tacita**: planta fundida con el tubo (el cuello), panza que se cierra
+  abajo como taza (fondo plano, ≤ 35° de voladizo). Su borde sube al tubo en
+  una curva cóncava (el codo del concepto); alrededor del tubo su pared queda
+  escondida dentro de la del tubo.
+
+Estrías: cosenos limpios de paso fijo, que se desvanecen antes de la boca y
+del piso para que los bordes queden lisos.
 
 Solo biblioteca estándar. Uso:
-    python3 generadores/torre_tocador.py [--ancho 190] [--alto 140] [--bajo 72]
+    python3 generadores/torre_tocador.py [--alto 150] [--bajo 72] [--codo 24]
 """
 
 import argparse
@@ -23,26 +26,32 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import disenos                                                    # noqa: E402
-import organizador_fregadero_ola as FO                            # noqa: E402
-import organizador_bano_ola as BOLA                               # noqa: E402
-from nucleo import cuerpo, malla as M, render, exportar           # noqa: E402
-from nucleo import borde as BO, contornos as C                    # noqa: E402
+from nucleo import malla as M, render, exportar                   # noqa: E402
 
 NOMBRE = "Torre_Tocador"
-SALIDA = BOLA.SALIDA
+SALIDA = Path.home() / "Desktop" / "own design 3d" / "Pruebas de productos"
 
-# (centro x, centro y, semieje x, semieje y) antes de escalar a ANCHO.
-LOBULOS = [(-46, 0, 40, 40),        # tubo de cepillos (redondo)
-           (46, 0, 57, 54)]         # cuenco de algodón
-FUSION = 14.0                       # más = cuello más suave
-ANCHO = 190.0                       # largo de la planta sin las cañas
-ALTO = 150.0                        # el tubo
-BAJO = 76.0                         # el cuenco
-CAIDA = 24.0                        # largo de la «S» del tubo al cuenco (mm)
-GRUESO = 1.9                        # pared curva = la del cuerpo
-TRASLAPE = 8.0                      # grados que la pared curva entra en la del tubo
-CREMA = (226, 218, 200)             # color del render, como el concepto
+R_TUBO = 43.0          # radio del tubo por fuera (sin estría)
+R_TAZA = 52.0          # radio de la tacita arriba
+SEP = 74.0             # entre centros
+ALTO = 150.0           # tubo
+BAJO = 72.0            # tacita
+CODO = 26.0            # largo de la curva donde la tacita sube al tubo (sobre la pared)
+CODO_ALTO = 0.7        # su alto, como fracción del largo (18 mm)
+PANZA = 12.0           # cuánto se cierra la tacita abajo (radio)
+PANZA_ALTO = 0.6       # fracción del alto de la tacita donde empieza a cerrarse
+PIE_TUBO = (3.0, 14.0) # el tubo también se redondea abajo: (cuánto, en qué alto)
+FUSION = 4.0           # suavidad del cuello (más = la tacita abraza el tubo)
+PARED_TUBO = 2.2
+PARED_TAZA = 2.0
+ESCONDIDA = (0.6, 0.9) # pared de la tacita dentro del tubo: (hundida, grosor)
+PISO = 2.0
+PASO = 3.6             # estría
+ALTURA_ESTRIA = 0.45   # amplitud (cresta a valle = 0.9 mm)
+LISO_BOCA = 5.0        # banda lisa bajo la boca
+LISO_PIE = 3.0
+SUB = 6                # columnas por estría
+CREMA = (226, 218, 200)
 
 
 def S(u):
@@ -50,98 +59,193 @@ def S(u):
     return 0.5 - 0.5 * math.cos(math.pi * u)
 
 
+def cos_filas(n, a, b):
+    """n+1 alturas de a a b, apretadas en las dos puntas."""
+    return [a + (b - a) * (0.5 - 0.5 * math.cos(math.pi * i / n)) for i in range(n + 1)]
+
+
 class Torre:
-    def __init__(self, ancho=ANCHO, alto=ALTO, bajo=BAJO, fusion=FUSION, caida=CAIDA):
-        self.alto, self.bajo, self.caida = alto, bajo, caida
-        self.f = FO.planta(LOBULOS, fusion)
-        pts = [self.f(i / 720) for i in range(720)]
-        self.x0, self.x1 = min(q[0] for q in pts), max(q[0] for q in pts)
-        self.y0, self.y1 = min(q[1] for q in pts), max(q[1] for q in pts)
-        self.esc = ancho / (self.x1 - self.x0)
-        self.fondo = (self.y1 - self.y0) * self.esc
-        cx, cy, a, _ = LOBULOS[0]
-        self.tubo = self.fin(cx, cy)
-        self.radio = a * self.esc
-        # Ángulos (desde el centro del tubo) donde la planta se despega del
-        # círculo del tubo: ahí empieza el cuello y ahí va la pared curva.
-        fuera = []
-        for x, y in (self.fin(*q) for q in pts):
-            d = math.hypot(x - self.tubo[0], y - self.tubo[1])
-            if d > self.radio + 0.3:
-                fuera.append(math.atan2(y - self.tubo[1], x - self.tubo[0]))
-        self.th = max(abs(t) for t in fuera if abs(t) < math.pi / 2 + 0.6)
-        self.xa = self.tubo[0] + self.radio * math.cos(self.th)
-        C.CONTORNOS["torre_tocador"] = ("Torre tocador", lambda p: C._escalar(
-            C._encajar(self.f), p["ancho"], p["fondo"]))
-        BO.BORDES["torre_tocador"] = (
-            "Torre tocador", lambda p, anillo, alto_: [self.labio(x, y) for x, y, *_ in anillo])
-        self.p = disenos.normalizar(dict(
-            disenos.POR_CLAVE["portacubiertos_oleaje_m"]["valores"],
-            ancho=ancho, fondo=self.fondo, alto=alto, ranuras=1, filas=1,
-            **BOLA.PIELES["japandi"]))
+    def __init__(self, alto=ALTO, bajo=BAJO, codo=CODO, r_tubo=R_TUBO, r_taza=R_TAZA,
+                 sep=SEP, panza=PANZA):
+        self.alto, self.bajo, self.codo = alto, bajo, codo
+        self.rt, self.rb, self.panza = r_tubo, r_taza, panza
+        self.c1 = (-sep / 2, 0.0)
+        self.c2 = (sep / 2, 0.0)
 
-    def fin(self, x, y):
-        return ((x - (self.x0 + self.x1) / 2) * self.esc,
-                (y - (self.y0 + self.y1) / 2) * self.esc)
+    # --- radios por altura -------------------------------------------------
+    def r_tubo(self, z):
+        d, h = PIE_TUBO
+        u = max(0.0, 1 - z / h)
+        return self.rt - d * u * u
 
-    def labio(self, x, y):
-        return self.bajo + (self.alto - self.bajo) * (1 - S((x - self.xa) / self.caida))
+    def r_taza(self, z):
+        h = self.bajo * PANZA_ALTO
+        u = max(0.0, 1 - min(z, self.bajo) / h)
+        return self.rb - self.panza * u * u
 
-    def pared_curva(self, ns=96):
-        """Arco del tubo del lado del cuenco, del piso al labio del tubo. Entra
-        TRASLAPE grados en la pared del cuerpo por cada punta."""
-        cx, cy = self.tubo
-        r0, r1 = self.radio - GRUESO, self.radio
-        t0 = -self.th - math.radians(TRASLAPE)
-        t1 = self.th + math.radians(TRASLAPE)
+    # --- campos (negativo = dentro) ----------------------------------------
+    def campo_tubo(self, x, y, z):
+        return math.hypot(x - self.c1[0], y - self.c1[1]) - self.r_tubo(z)
+
+    def campo_taza(self, x, y, z):
+        d1 = math.hypot(x - self.c1[0], y - self.c1[1]) - (self.r_tubo(z) - ESCONDIDA[0])
+        d2 = math.hypot(x - self.c2[0], y - self.c2[1]) - self.r_taza(z)
+        k = FUSION
+        h = max(0.0, min(1.0, 0.5 + 0.5 * (d2 - d1) / k))
+        return d2 * (1 - h) + d1 * h - k * h * (1 - h)
+
+    # --- cascarón genérico -------------------------------------------------
+    @staticmethod
+    def rayo(campo, o, t, z, nivel=0.0, hi=160.0):
+        c, s = math.cos(t), math.sin(t)
+        lo = 0.0
+        for _ in range(34):
+            mid = (lo + hi) / 2
+            if campo(o[0] + mid * c, o[1] + mid * s, z) < nivel:
+                lo = mid
+            else:
+                hi = mid
+        return o[0] + lo * c, o[1] + lo * s
+
+    @staticmethod
+    def normal(campo, x, y, z, h=0.05):
+        gx = campo(x + h, y, z) - campo(x - h, y, z)
+        gy = campo(x, y + h, z) - campo(x, y - h, z)
+        n = math.hypot(gx, gy) or 1.0
+        return gx / n, gy / n
+
+    def angulos(self, campo, o, zref, n_estrias=None):
+        """Ángulos desde `o` repartidos parejo por longitud de contorno a zref."""
+        nd = 3600
+        pts = [self.rayo(campo, o, 2 * math.pi * i / nd, zref) for i in range(nd)]
+        acum = [0.0]
+        for a, b in zip(pts, pts[1:] + pts[:1]):
+            acum.append(acum[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+        largo = acum[-1]
+        n = n_estrias or max(12, round(largo / PASO))
+        total, out, j = n * SUB, [], 0
+        for k in range(total):
+            s = largo * k / total
+            while acum[j + 1] < s:
+                j += 1
+            f = (s - acum[j]) / ((acum[j + 1] - acum[j]) or 1.0)
+            out.append(2 * math.pi * (j + f) / nd)
+        return out, pts, largo
+
+    def cascaron(self, campo, o, angulos, labios, paredes, amp_col, n_ext=64, n_int=44, n_arco=8):
+        """Pared con piso: columnas en `angulos` desde `o`, cada una con su
+        labio, su grosor y su factor de estría. Devuelve una malla cerrada."""
         m = M.Malla()
-        anillos = []
-        for i in range(ns + 1):
-            t = t0 + (t1 - t0) * i / ns
-            c, s = math.cos(t), math.sin(t)
-            anillos.append([m.punto(cx + r * c, cy + r * s, z)
-                            for r, z in ((r0, 0.0), (r1, 0.0), (r1, self.alto), (r0, self.alto))])
-        for a, b in zip(anillos, anillos[1:]):
-            for k in range(4):
-                m.quad(a[k], b[k], b[(k + 1) % 4], a[(k + 1) % 4])
-        a, b = anillos[0], anillos[-1]
-        m.quad(a[0], a[1], a[2], a[3])
-        m.quad(b[3], b[2], b[1], b[0])
+        cols = []
+        for j, (t, L, w, ac) in enumerate(zip(angulos, labios, paredes, amp_col)):
+            fase = math.cos(2 * math.pi * (j % SUB) / SUB)
+            rho = w / 2
+            tope = L - rho
+            col = []
+            for z in cos_filas(n_ext, 0.0, tope):                    # cara de afuera
+                x, y = self.rayo(campo, o, t, z)
+                nx, ny = self.normal(campo, x, y, z)
+                a = ac * ALTURA_ESTRIA * fase * S(z / LISO_PIE) * S((tope - z) / LISO_BOCA)
+                col.append((x + nx * a, y + ny * a, z))
+            xo, yo = self.rayo(campo, o, t, tope)
+            xi, yi = self.rayo(campo, o, t, tope, nivel=-w)
+            mx, my = (xo + xi) / 2, (yo + yi) / 2
+            ux, uy = (xo - mx) / rho, (yo - my) / rho
+            for i in range(1, n_arco):                                 # boca redonda
+                f = math.pi * i / n_arco
+                col.append((mx + rho * math.cos(f) * ux, my + rho * math.cos(f) * uy,
+                            tope + rho * math.sin(f)))
+            for z in cos_filas(n_int, tope, PISO):                     # cara de adentro
+                x, y = self.rayo(campo, o, t, z, nivel=-w)
+                col.append((x, y, z))
+            cols.append([m.punto(*q) for q in col])
+        n = len(cols)
+        for j in range(n):
+            a, b = cols[j], cols[(j + 1) % n]
+            for k in range(len(a) - 1):
+                m.quad(a[k], b[k], b[k + 1], a[k + 1])
+        abajo = m.punto(o[0], o[1], 0.0)
+        piso = m.punto(o[0], o[1], PISO)
+        for j in range(n):
+            a, b = cols[j], cols[(j + 1) % n]
+            m.cara(abajo, b[0], a[0])
+            m.cara(piso, a[-1], b[-1])
         if m.volumen() < 0:
             m.t = [(p, r, q) for p, q, r in m.t]
         return m
 
+    # --- piezas --------------------------------------------------------------
+    def tubo(self):
+        n = round(2 * math.pi * self.rt / PASO)
+        ang = [2 * math.pi * k / (n * SUB) for k in range(n * SUB)]
+        cols = len(ang)
+        return self.cascaron(self.campo_tubo, self.c1, ang, [self.alto] * cols,
+                             [PARED_TUBO] * cols, [1.0] * cols)
+
+    def labio_taza(self, s):
+        """Alto del borde de la tacita a `s` mm (sobre la pared) del punto
+        donde sale del tubo: cuarto de elipse cóncavo, vertical contra el
+        tubo y horizontal al llegar al borde de la tacita."""
+        rh, rv = self.codo, self.codo * CODO_ALTO
+        if s is None:
+            return self.bajo + rv                       # escondida en el tubo, sin escalón
+        if s < rh:
+            u = 1 - s / rh
+            return self.bajo + rv * (1 - math.sqrt(max(0.0, 1 - u * u)))
+        return self.bajo
+
+    def taza(self):
+        o = (self.c1[0] + self.rt - 6.0, 0.0)          # dentro de la lente de los dos
+        zref = self.bajo * 0.8
+        ang, _, largo = self.angulos(self.campo_taza, o, zref)
+        es = []
+        for t in ang:
+            x, y = self.rayo(self.campo_taza, o, t, zref)
+            # e = 0 cuando la cara de la tacita queda a ras del valle de la estría
+            es.append(math.hypot(x - self.c1[0], y - self.c1[1]) - self.r_tubo(zref) + 0.45)
+        n, paso = len(ang), largo / len(ang)
+        dentro = [e < 0 for e in es]
+        salidas = [j for j in range(n) if dentro[j - 1] != dentro[j]]
+        labios, paredes, amps = [], [], []
+        for j, e in enumerate(es):
+            if dentro[j]:
+                s = None
+            else:
+                s = min(min((j - k) % n, (k - j) % n) for k in salidas) * paso
+            labios.append(self.labio_taza(s))
+            vis = S((e + 0.45) / 1.5)                   # 0 escondida → 1 a la vista
+            paredes.append(ESCONDIDA[1] + (PARED_TAZA - ESCONDIDA[1]) * vis)
+            amps.append(vis)
+        self.largo_taza = largo
+        return self.cascaron(self.campo_taza, o, ang, labios, paredes, amps)
+
     def armar(self):
-        p = dict(self.p, contorno="torre_tocador", borde="torre_tocador",
-                 borde_hondura=0.3, desvanece_al_labio=True)
-        casco, d = cuerpo.construir(p)
-        for aviso in d["avisos"]:
-            print("  aviso:", aviso)
-        return M.Malla().unir(casco).unir(self.pared_curva())
+        return M.Malla().unir(self.tubo()).unir(self.taza())
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--salida", default=str(SALIDA))
     ap.add_argument("--nombre", default=NOMBRE)
-    ap.add_argument("--ancho", type=float, default=ANCHO)
     ap.add_argument("--alto", type=float, default=ALTO, help="alto del tubo")
-    ap.add_argument("--bajo", type=float, default=BAJO, help="alto del cuenco")
-    ap.add_argument("--fusion", type=float, default=FUSION)
-    ap.add_argument("--caida", type=float, default=CAIDA)
+    ap.add_argument("--bajo", type=float, default=BAJO, help="alto de la tacita")
+    ap.add_argument("--codo", type=float, default=CODO, help="radio de la curva tubo-tacita")
+    ap.add_argument("--r-tubo", type=float, default=R_TUBO)
+    ap.add_argument("--r-taza", type=float, default=R_TAZA)
+    ap.add_argument("--sep", type=float, default=SEP)
+    ap.add_argument("--panza", type=float, default=PANZA)
     a = ap.parse_args()
 
-    t = Torre(a.ancho, a.alto, a.bajo, a.fusion, a.caida)
+    t = Torre(a.alto, a.bajo, a.codo, a.r_tubo, a.r_taza, a.sep, a.panza)
     pieza = t.armar()
     (x0, y0, z0), (x1, y1, z1) = pieza.caja()
     carpeta = Path(a.salida).expanduser()
     carpeta.mkdir(parents=True, exist_ok=True)
     base = carpeta / a.nombre
-    print("  %.1f × %.1f × %.1f mm; tubo Ø %.0f por fuera; cuello en %.0f°; malla %.0f cm³"
-          % (x1 - x0, y1 - y0, z1 - z0, 2 * t.radio, math.degrees(t.th),
+    print("  %.1f × %.1f × %.1f mm; tubo Ø %.0f, tacita Ø %.0f arriba y %.0f abajo; malla %.0f cm³"
+          % (x1 - x0, y1 - y0, z1 - z0, 2 * t.rt, 2 * t.rb, 2 * (t.rb - t.panza),
              pieza.volumen() / 1000))
-    cols = [CREMA] * len(pieza.t)
-    img = render.render(pieza.v, pieza.t, tam=760, suavizado=2, colores=cols,
+    img = render.render(pieza.v, pieza.t, tam=760, suavizado=2, colores=[CREMA] * len(pieza.t),
                         direccion=render.vector_vista(-18, 14), crudo=True)
     render.escribir_png(str(base) + ".png", 760, 760, img)
     exportar.guardar_stl([("pieza", pieza, 0, 0)], base.with_suffix(".stl"), a.nombre)
