@@ -216,8 +216,9 @@ def cmd_ver(a):
     urgentes = {s: por_imprimir(p, ml) for s, p in prods.items()}
     urgentes = {s: u for s, u in urgentes.items() if u}
     for slug, (f, quedan) in urgentes.items():
-        plazo = (f", quedan {quedan} días del plazo" if quedan is not None
-                 else " (sin plazo registrado)")
+        plazo = (" (sin plazo registrado)" if quedan is None else
+                 f", quedan {quedan} días del plazo" if quedan >= 0 else
+                 f", ⚠️ plazo vencido hace {-quedan} días")
         print(f"⚠️ primera venta: imprimir — {slug} vendió el {f}{plazo}")
     if urgentes:
         print()
@@ -263,8 +264,8 @@ def tendencias_propias(ml, bases):
     for iid in ids:
         v = ml.get("ventas", {}).get(iid, {})
         por_dia = v.get("por_dia", {})
-        u28 = sum(n for d, n in por_dia.items() if d > corte)
-        u_prev = sum(n for d, n in por_dia.items() if antes < d <= corte)
+        u28 = sum(n or 0 for d, n in por_dia.items() if d > corte)
+        u_prev = sum(n or 0 for d, n in por_dia.items() if antes < d <= corte)
         if iid not in titulos and not (u28 or u_prev):
             continue  # pausada o cerrada y sin ventas recientes: no aporta
         cat = categoria_de(titulos.get(iid) or v.get("titulo"))
@@ -304,6 +305,9 @@ def cmd_propio(a):
         sys.exit(f"Los datos tienen {edad} días (máximo {CONFIG['dias_datos_viejos']}). "
                  "Refresca primero:\n  python3 .claude/skills/colecta-full/scripts/"
                  "traer_datos.py --dias 125\n(o --forzar para verlos así)")
+    if ml.get("dias_historial", 90) < 56:
+        sys.exit(f"ml_datos.json cubre {ml.get('dias_historial')} días; hacen falta 56 "
+                 "(28 + 28). Refresca con --dias 125.")
     bases = lineas_base(ml)
     filas = tendencias_propias(ml, bases)
     print(f"Ventas ML al {_fecha(ml['generado'])} · últimos 28 días contra los 28 anteriores\n")
@@ -400,7 +404,10 @@ def cmd_publicar(a):
         p["precio"] = a.precio
     # Publicado sin imprimir (flujo normal): peso y horas son del laminador
     # hasta la primera impresión, y el plazo es el MANUFACTURING_TIME de ML.
-    p["impreso"] = bool(a.ya_impreso or p.get("impreso"))
+    # Ya impreso si se dice, si lo estaba, o si es un producto de antes del
+    # flujo sin imprimir (llegó a fase impreso o tiene gramos reales).
+    p["impreso"] = bool(a.ya_impreso or p.get("impreso") or p.get("gramos")
+                        or any(h.get("evento") == "impreso" for h in p.get("historial", [])))
     for campo in ("gramos_est", "horas_est", "plazo"):
         if getattr(a, campo) is not None:
             p["plazo_dias" if campo == "plazo" else campo] = getattr(a, campo)

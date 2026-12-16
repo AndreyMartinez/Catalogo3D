@@ -184,7 +184,7 @@ def cmd_tendencias(a):
         tipos=", ".join(a.tipos) if a.tipos else "(sin dato)",
         categorias=", ".join(a.categorias), n=a.n)
     # Defensa: a Gemini no le llegan cifras de ventas, solo palabras.
-    if re.search(r"\d+\s*(u\b|unid|ventas|vendid|\$)", texto, re.I):
+    if re.search(r"(\$\s*\d|\d+\s*(ventas|vendid))", texto, re.I):
         sys.exit("El pedido trae cifras de ventas; quítalas de --tipos/--categorias.")
     cuerpo = {"contents": [{"parts": [{"text": texto}]}],
               "tools": [{"google_search": {}}]}
@@ -199,6 +199,8 @@ def cmd_tendencias(a):
             break
         print("Gemini no buscó en Google (intento %d)." % intento, file=sys.stderr)
     analisis = "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", []))
+    if not analisis.strip():
+        sys.exit("Gemini no devolvió texto: %s" % (cand.get("finishReason") or r.get("promptFeedback")))
     r2 = fotos_gemini.pedir("POST", "/models/%s:generateContent" % a.modelo, {
         "contents": [{"parts": [{"text": PIDE_JSON.format(
             categorias=", ".join(a.categorias), texto=analisis)}]}]})
@@ -213,6 +215,9 @@ def cmd_tendencias(a):
     consultadas = [c.get("web", {}) for c in
                    cand.get("groundingMetadata", {}).get("groundingChunks", [])]
     buscado = bool(cand.get("groundingMetadata", {}).get("webSearchQueries"))
+    if not isinstance(nichos, list):
+        nichos = [nichos]
+    nichos = [n for n in nichos if isinstance(n, dict)]
     for n in nichos:
         n.pop("fuentes", None)
         # Indicio hasta que una publicación con +100 vendidos lo respalde;

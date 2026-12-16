@@ -60,7 +60,10 @@ def detalle_publicaciones(ids):
                 raise
             r = []
             for iid in trozo:
-                r.append({"code": 200, "body": ml_api.pedir(f"/items/{iid}")})
+                try:  # como el multiget: una que falle se salta, no tumba todo
+                    r.append({"code": 200, "body": ml_api.pedir(f"/items/{iid}")})
+                except ml_api.ErrorML:
+                    r.append({"code": 404})
                 time.sleep(0.1)
         for entrada in r:
             if entrada.get("code") != 200:
