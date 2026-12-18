@@ -8,8 +8,8 @@ Host: `https://api.mercadolibre.com`. Todo va con `Authorization: Bearer <token>
 |---|---|
 | Quién soy (seller_id, site_id) | `GET /users/me` |
 | Mis publicaciones | `GET /users/{seller_id}/items/search?search_type=scan` |
-| Detalle de publicaciones (20 max) | `GET /items?ids=MLM1,MLM2,...` |
-| Stock en Full | `GET /marketplace/inventories/{inventory_id}/stock/fulfillment?seller_id={id}` |
+| Detalle de una publicación | `GET /items/{id}` (una por una; el multiget `GET /items?ids=` contesta 403 «ResourceDeprecated» desde 12-2026) |
+| Stock en Full | `GET /inventories/{inventory_id}/stock/fulfillment` (la variante `/marketplace/inventories/...` es de Global Selling y contesta 403 «Invalid caller.id»; si falla, `traer_datos.py` usa el `available_quantity` publicado y lo avisa) |
 | Ventas | `GET /orders/search?seller={id}&order.status=paid&order.date_created.from=...&order.date_created.to=...` |
 | Token | `POST /oauth/token` |
 
@@ -18,7 +18,12 @@ por variante en `variations[].inventory_id`.
 
 ## Verificado y sin verificar
 
-**Verificado en la documentación**: la ruta de stock fulfillment y sus campos
+**Verificado contra la API real (12-2026)**: `/items/{id}` uno por uno y
+`/inventories/{id}/stock/fulfillment` con la sesión del vendedor, sin alcance
+extra; también `/user-products/{id}/stock` (lo usa `multicanal`), donde Full es
+la ubicación `meli_facility`.
+
+**Verificado en la documentación**: los campos de stock fulfillment
 (`total`, `available_quantity`, `not_available_quantity`, `not_available_detail`);
 que `/orders/search` pagina con `offset` + `limit`, que guarda 12 meses y que
 como vendedor filtra las canceladas.
@@ -29,7 +34,6 @@ lecturas automáticas, así que esto viene de uso conocido, no de la doc):
 - El nombre exacto de los filtros de fecha `order.date_created.from` / `.to`.
 - Que `search_type=scan` devuelva `scroll_id` para vendedores chicos (con pocas
   publicaciones puede bastar `offset`).
-- Si `/marketplace/inventories/...` exige que la app tenga algún alcance extra.
 
 Si algo de esto falla en la primera corrida, el error trae el cuerpo de la
 respuesta de ML: ahí dice el nombre correcto del parámetro. Es un arreglo de una

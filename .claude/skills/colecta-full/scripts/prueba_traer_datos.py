@@ -156,5 +156,61 @@ class Canceladas(unittest.TestCase):
         self.assertEqual(v["MLM1"]["por_dia"], antes["MLM1"]["por_dia"])
 
 
+class APIFalsa:
+    """Contesta /items/{id} y el stock de Full; lo demás truena."""
+
+    def __init__(self, items, stock):
+        self.items, self.stock, self.rutas = items, stock, []
+
+    def __call__(self, ruta, params=None):
+        self.rutas.append(ruta)
+        if ruta == "/items":
+            raise ml_api.ErrorML("GET /items -> 403: ResourceDeprecated")
+        if ruta.startswith("/items/") and ruta[7:] in self.items:
+            return self.items[ruta[7:]]
+        inv = ruta.split("/")[2] if ruta.startswith("/inventories/") else None
+        if inv in self.stock:
+            return self.stock[inv]
+        raise ml_api.ErrorML(f"GET {ruta}\n  -> 404: not found")
+
+
+class LecturaUnaPorUna(unittest.TestCase):
+    def setUp(self):
+        traer_datos.PAUSA = 0
+
+    def tearDown(self):
+        ml_api.pedir = _sin_red
+
+    def test_items_sin_multiget_y_salta_las_que_fallan(self):
+        api = APIFalsa({"MLM1": {"id": "MLM1"}, "MLM2": {"id": "MLM2"}}, {})
+        ml_api.pedir = api
+        r = traer_datos.detalle_publicaciones(["MLM1", "MLM9", "MLM2"])
+        self.assertEqual(list(r), ["MLM1", "MLM2"])
+        self.assertNotIn("/items", api.rutas)
+
+    def test_stock_full_ruta_vigente(self):
+        ml_api.pedir = APIFalsa({}, {"INV1": {"available_quantity": 7}})
+        self.assertEqual(traer_datos.stock_full("INV1", 3),
+                         {"available_quantity": 7})
+
+    def test_stock_full_respaldo_publicado(self):
+        ml_api.pedir = APIFalsa({}, {})
+        st = traer_datos.stock_full("INV9", 4)
+        self.assertEqual(st["available_quantity"], 4)
+        self.assertIn("respaldo", st)
+        self.assertNotIn("error", st)   # plan.py lo cuenta
+
+    def test_stock_full_sin_respaldo_queda_error(self):
+        ml_api.pedir = APIFalsa({}, {})
+        self.assertIn("error", traer_datos.stock_full("INV9"))
+
+    def test_inventarios_traen_lo_publicado(self):
+        it = {"inventory_id": "I0", "available_quantity": 5,
+              "variations": [{"id": 1, "inventory_id": "I1",
+                              "available_quantity": 2}, {"id": 2}]}
+        self.assertEqual(traer_datos.inventarios_de(it),
+                         [(None, "I0", 5), (1, "I1", 2)])
+
+
 if __name__ == "__main__":
     unittest.main()

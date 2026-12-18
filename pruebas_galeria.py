@@ -1565,9 +1565,11 @@ class ApiMLFalsa:
         if ruta == "/users/1/items/search":
             return {"results": [A, B], "paging": {"total": 2}}
         if ruta == "/items":
-            return [{"code": 200, "body": {"id": i, "title": c["publicaciones"][i]["titulo"],
-                                           "shipping": {"logistic_type": c["publicaciones"][i]["logistic_type"]}}}
-                    for i in params["ids"].split(",")]
+            raise AssertionError("multiget: ML lo retiró (403)")
+        if ruta.startswith("/items/"):
+            i = ruta.rsplit("/", 1)[-1]
+            return {"id": i, "title": c["publicaciones"][i]["titulo"],
+                    "shipping": {"logistic_type": c["publicaciones"][i]["logistic_type"]}}
         if ruta == "/advertising/advertisers":
             return {"advertisers": [{"advertiser_id": 9}]}
         if ruta.endswith("/ads/search"):
@@ -1643,8 +1645,8 @@ class TraerSemana(ConHoja):
         self.assertEqual(s["totales"]["unidades"], 4)
 
     def test_publicacion_vieja_no_tumba_la_semana(self):
-        # MercadoLibre contesta 403 «ResourceDeprecated» al multiget si hay una vieja
-        self.api.falla["/items"] = Exception("GET /items -> 403: ResourceDeprecated")
+        # Si ML no deja leer las publicaciones, se queda con el título de la orden
+        self.api.falla["/items/"] = Exception("GET /items/X -> 403: forbidden")
         r = semana_ml.traer(LUNES, "cerrada")
         self.assertTrue(r["ok"], r)
         v = semana_ml.leer("2026-W49")["ventas"]

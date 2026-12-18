@@ -80,7 +80,8 @@ Qué trae `traer_crudo`. Todo es solo lectura:
   `/orders/search`. El facturado de cada orden es `unit_price × quantity`,
   igual que en `traer_datos.py`.
 - **Full o depósito** según el `logistic_type` actual de cada publicación,
-  leído con un multiget `/items` de 20 en 20. Es la misma aproximación de
+  leído con `/items/{id}` una por una (el multiget `/items?ids=` lo retiró
+  ML en 12-2026). Es la misma aproximación de
   `estudio-mercado`; la página la explica en una pista.
 - **Publicidad:**
   - el total diario sale de `product_ads/ads/search`, en DAILY;

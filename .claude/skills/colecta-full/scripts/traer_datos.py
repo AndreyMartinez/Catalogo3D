@@ -24,6 +24,8 @@ DIAS_POR_VENTANA = 30
 # La CDMX no cambia de hora desde 2022: huso fijo, sin depender de la base
 # de husos horarios del sistema.
 HUSO_MX = timezone(timedelta(hours=-6))
+# Pausa entre llamadas una por una, para no toparse con el 429.
+PAUSA = 0.15
 
 
 def iso(dt):
@@ -48,39 +50,56 @@ def listar_publicaciones(seller_id):
 
 
 def detalle_publicaciones(ids):
-    """Multiget de 20 en 20."""
-    salida = {}
-    for i in range(0, len(ids), 20):
-        trozo = ids[i:i + 20]
-        r = ml_api.pedir("/items", {"ids": ",".join(trozo)})
-        for entrada in r:
-            if entrada.get("code") != 200:
-                continue
-            it = entrada.get("body") or {}
-            salida[it.get("id")] = it
-        time.sleep(0.2)
+    """Una por una con GET /items/{id}. El multiget (/items?ids=) lo
+    responde ML con 403 «ResourceDeprecated» desde 12-2026. Si una falla
+    (vieja, borrada) se salta y se avisa al final."""
+    salida, fallidas = {}, []
+    for iid in ids:
+        try:
+            it = ml_api.pedir(f"/items/{iid}")
+        except ml_api.ErrorML:
+            fallidas.append(iid)
+        else:
+            salida[it.get("id") or iid] = it
+        time.sleep(PAUSA)
+    if fallidas:
+        print(f"⚠️  {len(fallidas)} publicaciones no se pudieron leer y se "
+              f"saltaron: {', '.join(fallidas)}")
     return salida
 
 
 def inventarios_de(item):
     """Los inventory_id de una publicación en Full: al nivel del ítem o,
-    si tiene variantes, uno por variante."""
+    si tiene variantes, uno por variante. Lleva también el
+    available_quantity de ese nivel, que es el respaldo si falla la
+    consulta de stock."""
     encontrados = []
     if item.get("inventory_id"):
-        encontrados.append((None, item["inventory_id"]))
+        encontrados.append((None, item["inventory_id"],
+                            item.get("available_quantity")))
     for v in item.get("variations") or []:
         if v.get("inventory_id"):
-            encontrados.append((v.get("id"), v["inventory_id"]))
+            encontrados.append((v.get("id"), v["inventory_id"],
+                                v.get("available_quantity")))
     return encontrados
 
 
-def stock_full(inventory_id, seller_id):
+def stock_full(inventory_id, respaldo=None):
+    """Stock en la bodega de Full. La ruta vigente es
+    /inventories/{id}/stock/fulfillment; la de /marketplace/... (Global
+    Selling) contesta 403 «Invalid caller.id» a cuentas de México.
+
+    Si falla, se usa el available_quantity publicado del ítem (en Full es
+    el mismo número) marcado con 'respaldo' para que se note; sin ese dato
+    queda {'error': ...} y plan.py lo cuenta como stock incompleto."""
     try:
-        return ml_api.pedir(
-            f"/marketplace/inventories/{inventory_id}/stock/fulfillment",
-            {"seller_id": seller_id})
+        return ml_api.pedir(f"/inventories/{inventory_id}/stock/fulfillment")
     except ml_api.ErrorML as e:
-        return {"error": str(e)}
+        if respaldo is None:
+            return {"error": str(e)}
+        return {"available_quantity": respaldo,
+                "respaldo": "available_quantity publicado",
+                "error_api": str(e).splitlines()[-1].strip()[:200]}
 
 
 def traer_ordenes(seller_id, desde, hasta, estado="paid"):
@@ -203,7 +222,7 @@ def main():
 
     detalles = detalle_publicaciones(ids)
     publicaciones = {}
-    en_full = 0
+    en_full = respaldos = 0
     for iid, it in detalles.items():
         envio = it.get("shipping") or {}
         logistica = envio.get("logistic_type")
@@ -217,16 +236,19 @@ def main():
             "disponible_publicado": it.get("available_quantity"),
             "full": {},
         }
-        for var_id, inv_id in inventarios_de(it):
-            reg["full"][inv_id] = {
-                "variation_id": var_id,
-                "stock": stock_full(inv_id, seller_id),
-            }
-            time.sleep(0.15)
+        for var_id, inv_id, publicado in inventarios_de(it):
+            stock = stock_full(inv_id, publicado)
+            if "respaldo" in stock:
+                respaldos += 1
+            reg["full"][inv_id] = {"variation_id": var_id, "stock": stock}
+            time.sleep(PAUSA)
         if reg["full"]:
             en_full += 1
         publicaciones[iid] = reg
     print(f"En Full: {en_full} de {len(publicaciones)}")
+    if respaldos:
+        print(f"⚠️  La consulta de stock en Full falló en {respaldos} "
+              "inventarios: se usó el available_quantity publicado.")
 
     hasta = datetime.now(timezone.utc)
     desde = hasta - timedelta(days=args.dias)
