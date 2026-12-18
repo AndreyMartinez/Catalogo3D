@@ -84,25 +84,10 @@ class CanalML(Canal):
         return self._seller
 
     def _items(self, ids: list[str]) -> dict:
-        """Publicaciones por id. Usa la consulta de 20 en 20 mientras ML la
-        permita; desde 12-2026 la responde con 403 «ResourceDeprecated», y
-        entonces se piden una por una."""
+        """Publicaciones por id, una por una. El multiget (/items?ids=) lo
+        responde ML con 403 «ResourceDeprecated» desde 12-2026."""
         salida = {}
-        if not getattr(self, "_uno_por_uno", False):
-            try:
-                for i in range(0, len(ids), 20):
-                    r = self.api.pedir("/items",
-                                       {"ids": ",".join(ids[i:i + 20])})
-                    for e in r:
-                        if e.get("code") == 200 and e.get("body"):
-                            salida[e["body"]["id"]] = e["body"]
-                    time.sleep(self.pausa)
-                return salida
-            except self.api.ErrorML:
-                self._uno_por_uno = True
-        for item_id in ids:
-            if item_id in salida:
-                continue
+        for item_id in dict.fromkeys(ids):
             try:
                 salida[item_id] = self.api.pedir(f"/items/{item_id}")
             except self.api.ErrorML:

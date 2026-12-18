@@ -309,9 +309,7 @@ class APIMLFalsa:
 
     def pedir(self, ruta, params=None):
         if ruta == "/items":
-            return [{"code": 200, "body": self.rutas[f"/items/{i}"]}
-                    for i in params["ids"].split(",")
-                    if f"/items/{i}" in self.rutas]
+            raise AssertionError("multiget: ML lo retiró (403)")
         if ruta not in self.rutas:
             raise self.ErrorML(ruta)
         return self.rutas[ruta]
@@ -374,14 +372,7 @@ class AdaptadorML(unittest.TestCase):
                          [("MLM1", 1, True), ("MLM1#77", 2, False)])
         self.assertEqual(cursor, "2026-12-01T11:00:00.000-06:00")
 
-    def test_sin_consulta_multiple_pide_una_por_una(self):
-        original = self.api.pedir
-
-        def sin_multiple(ruta, params=None):
-            if ruta == "/items":
-                raise self.api.ErrorML("403 ResourceDeprecated")
-            return original(ruta, params)
-        self.api.pedir = sin_multiple
+    def test_pide_una_por_una_sin_multiget(self):
         r = self.c.leer(["MLM1", "MLM1#77", "MLM9"])
         self.assertEqual(r["MLM1"].precio, 199)
         self.assertEqual(r["MLM1#77"].precio, 209)

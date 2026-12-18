@@ -510,18 +510,14 @@ def traer_crudo(lunes: date) -> dict:
             "titulo": it.get("title"),
             "logistic_type": (it.get("shipping") or {}).get("logistic_type")}
 
-    for i in range(0, len(ids), 20):
-        trozo = ids[i:i + 20]
+    # Una por una: el multiget (/items?ids=) lo responde ML con 403
+    # «ResourceDeprecated» desde 12-2026.
+    for iid in ids:
         try:
-            for entrada in _get("/items", {"ids": ",".join(trozo)}) or []:
-                if entrada.get("code") == 200:
-                    anotar(entrada.get("body") or {})
-        except Exception:   # noqa: BLE001 — una publicación vieja tumba el lote (403)
-            for iid in trozo:
-                try:
-                    anotar(_get("/items/%s" % iid) or {})
-                except Exception:   # noqa: BLE001 — se queda con el título de la orden
-                    pass
+            anotar(_get("/items/%s" % iid) or {})
+        except Exception:   # noqa: BLE001 — se queda con el título de la orden
+            pass
+        time.sleep(0.1)
 
     errores, diaria, campanas = {}, None, None
     try:
