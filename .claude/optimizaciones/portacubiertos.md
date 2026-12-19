@@ -85,9 +85,54 @@ Ojo al repetir: el script de variantes leía `portacubiertos.3mf`; desde la v1 h
 que partir de `portacubiertos.3mf.bak` (el de fábrica), si no los huecos no se
 mueven («vertices movidos 0»).
 
+## 2026-12-19 (v3) — «5 % más pequeña pero que se sienta más pesadita, sin perder calidad ni subir el costo»
+
+El costo sale de los gramos (124 g × $180/kg + $13.96 de paquetería = $36.28), así
+que «más pesada» no puede ser más gramos. Se dejó el mismo peso en una pieza 5 % más
+chica: más densa en mano, con el peso abajo.
+
+Cambios v2 → v3:
+- Escala ×0.93 / ×0.80 / ×0.85 → **×0.8835 / ×0.76 / ×0.8075 (×0.95 parejo): 167.9 × 76.0 × 98.5 mm**.
+  Traslación Z = 0.8075 × 61 = 49.2575 (base en 0, verificada). Plato de 3 en Y 48/128/208.
+- Huecos encogidos en la malla (384 vértices de pared de hueco, a lo largo de su
+  normal) para que el fondo del surco siga en **1.24 mm** reales en X y en Y y los
+  divisores en 1.24. Malla cerrada, sin caras invertidas.
+- `bottom_shell_layers` 3 → **7** (en `different_settings_to_system`): el piso
+  (3.23 mm) pasa de 1.6 a 2.4 mm sólidos. Ahí va el peso que se ahorra al achicar.
+- Miniatura regenerada por CLI y `slice_info.config` del laminado CLI, sin G-code.
+
+Variantes laminadas por CLI (plato de 3):
+
+| Variante | Medidas | Plato | Tiempo/pieza | g/pieza | $/pieza |
+|---|---|---|---|---|---|
+| v2 | 177 × 80 × 104 | 7 h 42 | 2 h 34 | 124.0 | $36.28 |
+| ×0.95 sin más | 168 × 76 × 99 | 7 h 00 | 2 h 20 | 111.8 | $34.08 |
+| ×0.95 + divisores 1.86 | 168 × 76 × 99 | 7 h 00 | 2 h 20 | 111.0 | — (divisor hueco) |
+| ×0.95 + piso 8 capas | 168 × 76 × 99 | 7 h 42 | 2 h 34 | 126.6 | $36.75 |
+| **v3 = ×0.95 + piso 7 capas** | **168 × 76 × 99** | **7 h 34** | **2 h 31** | **123.7** | **$36.23** |
+
+Contra v2: 5 % más chica por lado, −0.3 g, −3 min y −$0.05 por pieza.
+Peso manual de la galería 124.0 → 123.7 g. Respaldo: `portacubiertos.3mf.v2.bak`.
+
+Lección: con 1 vuelta Arachne de 0.62, un divisor de 1.86 sale **hueco** (dos
+hilos y un vacío en medio) y pesa menos que el de 1.24. Para un divisor macizo de
+1.86 hace falta un modificador con `wall_loops` 2 (~10 g más).
+
+Plataformas (12-19, ficha **SR-PU-001 Portacubiertos Acanalado 3 Compartimentos**,
+confirmada por las fotos de ML): medidas a **16.8 × 7.6 × 9.9 cm** y verificadas
+por lectura. Antes decía 8 × 8 × 10: el frente de 8 cm estaba mal desde antes.
+- ML MLM5781379836 / MLM3227654735 / MLM6781621088: WIDTH/DEPTH/HEIGHT (la
+  descripción no trae medidas).
+- Amazon SR-PCUB-9836-NEG, SR-PCUB-4735-GRI, SR-PCUB-9836-BLA:
+  `item_depth_width_height` y viñeta «MEDIDAS» (ACCEPTED, 0 problemas).
+- Shopify 10442321821912: la descripción no trae medidas, sin cambio.
+- Respaldo: `~/.catalogo3d/respaldo_medidas_SR-PU-001_2026-12-19.json`.
+- Sin cambio: caja 20 × 16 × 11 y paquete de 280 g.
+
 ## Pendiente / conocido
 - Imprimir: revisar que sin elevación en Z la boquilla no raye la pared (si raya,
   `z_hop` 0.4 y dejar `retraction_minimum_travel` 3) y que los divisores de 1.24 mm
   se sientan firmes; si no, 1.86 mm cuesta casi lo mismo (tabla).
 - Rebanar en la app de Bambu para confirmar los 2 h 46 / 136.5 g.
-- Si tiene publicación en ML, las medidas y fotos siguen siendo las de v0.
+- Fotos de ML siguen siendo de una versión anterior (medidas ya al día, 12-19).
+- Imprimir la v3 y confirmar que el piso más sólido se siente en mano.
