@@ -118,3 +118,29 @@ build items, `model_instance` y `assemble_item`. Reabierto en Bambu Studio.
 **Pendiente:** Rebanar para confirmar que los controles ahora sí entran (esto
 no lo puedo verificar yo — solo agrandé proporcionalmente el modelo completo,
 incluida la ranura) y para el peso/tiempo real a este tamaño.
+
+## 2026-12-20 · Medidas vigentes y fotos nuevas (MLM5325516982, SR-PC-001)
+
+**Tamaño real del archivo vigente.** `Portacontrol_borderedondo01.3mf` (guardado el
+8 oct) ya no es el de la escala uniforme +18 %: conserva X/Y ×1.18 pero el alto se
+fijó a mano en 84 mm (`sz` 1.1663733 → 0.9882353 = 84/85; el `.v2.bak` guarda la
+versión de 99.1 mm). Pieza: **158.5 × 77.3 × 84.0 mm**, 8 aros de ~11 mm,
+3 compartimentos iguales. Las publicaciones decían 16 × 7 × 9.5 cm.
+
+**Canales al día (con respaldo en `~/.catalogo3d/`):**
+- ML: LENGTH 15.9 / WIDTH 7.7 / HEIGHT 8.4 cm; caja a la estándar 20×16×11
+  (antes 18×10×18), peso 300 g sin cambio; descripción con «Medidas» y
+  «Colores: negro y gris».
+- Amazon SR-PCON-6982-NEG/GRI: `item_depth_width_height` 15.9×7.7×8.4, viñeta
+  MEDIDAS, `item_package_dimensions` 20×16×11.
+- Shopify: viñeta de medidas en la descripción.
+
+**Fotos ML nuevas** (Gemini en navegador, portada en uso): negro 5 (sala, mano,
+buró, estudio, detalle de aros), gris 4 (recoloreo de las mismas escenas). La foto
+de medidas se hizo y Raphael pidió no usarla. Archivos en
+`own design 3d/Porta controles/Portacontrol_aros_fotos_ML_v3/`. Para que la forma
+no derive, el prompt debe decir la proporción («length almost twice its height»):
+sin eso Gemini la hizo casi cúbica.
+
+**Pendiente:** medir una pieza impresa para confirmar los 8.4 cm de alto (si hay
+stock de la versión de 99 mm, las medidas publicadas no le corresponden).
