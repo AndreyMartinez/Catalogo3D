@@ -184,3 +184,35 @@ Respaldos: `.3mf.v4.bak`, `.png.v4.bak` (miniatura igual: la forma no cambió).
 
 **Pendiente:** imprimir y mandar foto. Si quedan pelitos *repartidos* (no en franja):
 filamento húmedo → secar 50 °C 6–8 h; después `retraction_length` 0.8 → 1.0.
+
+## 2026-12-21 (v6) — "que sea un poquito más ancho, lo veo como muy delgado"
+
+**Qué se cambió:** solo el fondo. `fondo` 61.3 → **67** en el generador (`crear.generar("libre", …)`
+con los mismos parámetros embebidos de la v5); largo y alto intactos. Exterior 186.4×76.3×89.2 →
+**185.6×83.2×89.2 mm** (+7 mm de fondo, ~+9 %). Malla cerrada, 534,608 triángulos, el mismo aviso de
+grano 0.5 mm que la v5. Se descartó la opción B (`fondo` 72 → 89.3 mm) porque deja solo 2 por plato.
+Precheck y comparación vistos y aprobados por el usuario.
+
+**Armado:** el `.3mf` de la v5 como plantilla. Se cambió la malla (recentrada en el origen), los
+parámetros embebidos, `face_count` y las posiciones Y de las 3 copias en `3dmodel.model` y
+`model_settings.config`: centros en 43.19 / 128 / 212.81, con 1.57 mm entre piezas y a los bordes
+(3 × 83.2 = 249.7 de 256). Perfil v5 sin tocar (`project_settings.config` idéntico). Miniatura del
+plato = render del generador.
+
+| CLI Bambu, plato de 3 (`--slice 1`, perfil embebido) | v5 | **v6** |
+|---|---|---|
+| Tiempo del plato (modelo) | 7 h 58 | **8 h 22** |
+| Por pieza | 2 h 39 · 129.3 g | **2 h 47 · 134.4 g** |
+| Costo por pieza (180 $/kg + $13.96) | $37.23 | **$38.15** |
+
+La v5 se volvió a laminar en la misma corrida y dio exacto 7 h 58 y 387.88 g por plato, así que la
+comparación es directa. `peso_g` de la tarjeta 129.3 → 134.4.
+Respaldos: `.3mf.v5.bak`, `.png.v5.bak`, `.stl.v5.bak`.
+
+**Plataformas (§5½):** no hay nada que cambiar. La pieza no está en `multicanal/catalogo.json` y
+ninguna de las 43 publicaciones de ML tiene sus medidas. El «Portacubiertos Acanalado 3
+Compartimentos» (SR-PU-001, 16.8×7.6×9.9) es otra pieza, de canales rectos. Si se publica, usar
+18.6×8.3×8.9 cm.
+
+**Pendiente:** imprimir la v6 y ver que las 3 no se toquen en el plato (1.57 mm de hueco en la
+panza del barril).
