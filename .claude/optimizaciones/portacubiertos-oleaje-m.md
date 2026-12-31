@@ -56,6 +56,7 @@ idéntica al .3mf de la v2.
   de pista.
 - 2026-10-18 — «la pared un tris más gruesa de las divisiones y del borde».
 - 2026-10-19 — «con la rápida y optimízala»; «¿se puede reducir los 154 g?».
+- 2026-12-31 — «quiero ampliar el tamaño… más alto, ancho y largo» → eligió la opción A.
 - 2026-10-19 — «la pared puede ser más alta y dividida en 3, tener este mismo ancho
   y alto» (tarjeta del Portacubiertos_Torsión_3ranuras) → eligió la opción con el
   mismo fondo también.
@@ -93,6 +94,7 @@ idéntica al .3mf de la v2.
 | v3 (3/plato, 195.5×78×102, 3 compartimentos) | 1.95 | 1.2 | 2.0 × 100 | no | rápida | 2 h 34 m | 105.1 g | $33.93 |
 | v4 (2/plato, escalada en Bambu ×0.916/×1.039/×0.879 → 179.2×81.1×89.6) | 1.79–2.03 | 1.05 | 2.0 × 87.9 | no | rápida | 2 h 20 m | 89.9 g | $31.39 |
 | **v5** (3/plato, regenerada 179.3×81.1×89.6) | 1.95 | 1.2 | 2.0 × 87.6 | no | rápida | **2 h 20 m** | **93.7 g** | **$32.02** |
+| **v6** (2/plato, 194.1×90.1×100.0) | 1.95 | 1.2 | 2.0 × 98 | no | rápida | **2 h 42 m** | **114.7 g** | **$34.61** |
 
 Perfil rápido (en `project_settings.config` y en `different_settings_to_system`):
 `wall_loops` 1, `wall_generator` arachne, `outer/inner_wall_line_width` 0.62,
@@ -153,12 +155,38 @@ tiempo queda igual (2 h 20 m) y +3.8 g (+$0.63) por la pared pareja; la ganancia
 una corrida de 3 en vez de 2 (un cambio de placa menos cada 3 piezas).
 Miniatura y `.stl` del catálogo regenerados.
 
+## 2026-12-31 (v6) — «ampliar el tamaño de este producto, más alto, ancho y largo»
+Regenerada con el generador (misma pared, piso y grosor de divisor). Cambios v5 → v6: `ancho` 169.4 → 183.5,
+`fondo` 71.2 → 79.5, `alto` 89.6 → 100, `divisor_alto` 87.6 → 98, `redondeo` 30 → 33.5. Exterior
+179.3×81.1×89.6 → **194.1×90.1×100.0 mm**; compartimento 51.2 → 55.7 mm. Malla cerrada, 362,864 triángulos;
+voladizo p99.9 44.0° → 43.2°. Precheck visto y aprobado. Descartada la B (194.1×100.6×106.0, ≈129 g):
+deja 4 mm a lo alto de la caja 20×16×11.
+
+| CLI Bambu 02.09 (`--slice 1`, misma corrida) | v5 | **v6** |
+|---|---|---|
+| Plato | 3 piezas · 7 h 07 · 281.05 g | **2 piezas · 5 h 25 · 229.47 g** |
+| Por pieza | 2 h 22 · 93.7 g | **2 h 42 · 114.7 g** |
+| Costo (180 $/kg + $13.96) | $30.83 | **$34.61** |
+
+Los $32.02 de la v5 en la tabla de arriba son con precios anteriores. Caben 2 por plato: con 3, el fondo
+no puede pasar de ~84 mm. Perfil sin tocar; centros en Y 74 y 182 (18 mm entre piezas). El `.3mf` trae el
+`slice_info.config` del laminado CLI: 229.47 g es el plato de 2, no una pieza.
+Respaldos: `.3mf.v5.bak`, `.png.v5.bak`, `.stl.v5.bak`.
+
+**Plataformas (SR-PU-005 Portacubiertos Olas, confirmada por fotos): 19.4 × 9 × 10 cm**, releídas.
+- ML MLM3674350731 y MLM6563382316 (pausadas, sin stock): WIDTH/DEPTH/HEIGHT; la descripción no trae medidas.
+- Amazon 5Z-W3LH-N087: `item_depth_width_height` (decía 19.6×7.8×10.2, la v3). ACCEPTED, 0 problemas.
+- Shopify 10442322936024: **sin revisar**, el conector está apagado en la oficina.
+- Respaldo: `~/.catalogo3d/respaldo_medidas_SR-PU-005_2026-12-31.json`. Caja 20×16×11 sin cambio.
+
 ## Pendiente / conocido y no resuelto
-- Imprimir la v5: confirmar que la pared sale maciza en los valles (no dos
-  cáscaras), que el voladizo de 44.8° bajo la panza de arriba no se cae, que la
+- Amazon declara 450 g de pieza y 198 g de paquete; con la v6 (114.7 g) hay que corregir ambos.
+- Revisar las medidas en Shopify.
+- Imprimir la v6: confirmar que la pared sale maciza en los valles (no dos
+  cáscaras), que el voladizo de ~43° bajo la panza de arriba no se cae, que la
   estría se ve como en la foto y que los cubiertos caben en los compartimentos
   angostos (~55 mm en la cintura).
-- La receta `portacubiertos_oleaje_m` del motor es la v2; si la v5 se queda,
+- La receta `portacubiertos_oleaje_m` del motor es la v2 (la heredan los organizadores de baño y fregadero); si la v6 se queda,
   actualizarla (y el snapshot `RECETAS` de `pruebas.py`).
 - `crear.py --help` truena con `KeyError: 'opciones'` (bug del listado de parámetros).
 - Lo que queda de tiempo es pared exterior (5.9 h de las 7.6 h de la placa), frenada
